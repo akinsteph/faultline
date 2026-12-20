@@ -16,7 +16,7 @@
     "three": "^0.180.0"
   },
   "devDependencies": {
-    "prettier": "^3.6.2",
+    "prettier": "^3.10.3",
     "vite": "^7.3.8"
   },
   "private": true,
