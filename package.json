@@ -13,7 +13,7 @@
   "license": "MIT",
   "description": "Learn architecture and distributed systems through interactive failure scenarios.",
   "dependencies": {
-    "three": "^0.180.0"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "prettier": "^3.6.2",
