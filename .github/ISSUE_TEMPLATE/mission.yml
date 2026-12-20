@@ -1,0 +1,21 @@
+name: Mission proposal
+description: Suggest an original exercise or improvement
+title: "[Mission]: "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Learning outcome and business problem
+    validations:
+      required: true
+  - type: textarea
+    id: invariant
+    attributes:
+      label: Invariant and failure scenarios
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Relevant references (optional)
+      description: Name sources; do not attach copyrighted book text.

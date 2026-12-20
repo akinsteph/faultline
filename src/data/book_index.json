@@ -1,0 +1,1038 @@
+[
+  {
+    "name": "Fundamentals of Software Architecture",
+    "author": "Mark Richards and Neal Ford",
+    "chapters": [
+      {
+        "ref": "F1",
+        "chapter": 1,
+        "title": "Introduction",
+        "file_pages": [
+          21,
+          40
+        ],
+        "missions": [
+          "29"
+        ]
+      },
+      {
+        "ref": "F2",
+        "chapter": 2,
+        "title": "Architectural Thinking",
+        "file_pages": [
+          43,
+          56
+        ],
+        "missions": [
+          "30"
+        ]
+      },
+      {
+        "ref": "F3",
+        "chapter": 3,
+        "title": "Modularity",
+        "file_pages": [
+          57,
+          74
+        ],
+        "missions": [
+          "31",
+          "104",
+          "105"
+        ]
+      },
+      {
+        "ref": "F4",
+        "chapter": 4,
+        "title": "Architecture Characteristics Defined",
+        "file_pages": [
+          75,
+          84
+        ],
+        "missions": [
+          "32"
+        ]
+      },
+      {
+        "ref": "F5",
+        "chapter": 5,
+        "title": "Identifying Architectural Characteristics",
+        "file_pages": [
+          85,
+          96
+        ],
+        "missions": [
+          "33"
+        ]
+      },
+      {
+        "ref": "F6",
+        "chapter": 6,
+        "title": "Measuring and Governing Architecture Characteristics",
+        "file_pages": [
+          97,
+          110
+        ],
+        "missions": [
+          "34",
+          "104",
+          "105"
+        ]
+      },
+      {
+        "ref": "F7",
+        "chapter": 7,
+        "title": "Scope of Architecture Characteristics",
+        "file_pages": [
+          111,
+          118
+        ],
+        "missions": [
+          "35"
+        ]
+      },
+      {
+        "ref": "F8",
+        "chapter": 8,
+        "title": "Component-Based Thinking",
+        "file_pages": [
+          119,
+          136
+        ],
+        "missions": [
+          "36",
+          "104",
+          "106"
+        ]
+      },
+      {
+        "ref": "F9",
+        "chapter": 9,
+        "title": "Foundations",
+        "file_pages": [
+          139,
+          152
+        ],
+        "missions": [
+          "37"
+        ]
+      },
+      {
+        "ref": "F10",
+        "chapter": 10,
+        "title": "Layered Architecture Style",
+        "file_pages": [
+          153,
+          162
+        ],
+        "missions": [
+          "38"
+        ]
+      },
+      {
+        "ref": "F11",
+        "chapter": 11,
+        "title": "Pipeline Architecture Style",
+        "file_pages": [
+          163,
+          168
+        ],
+        "missions": [
+          "39",
+          "107"
+        ]
+      },
+      {
+        "ref": "F12",
+        "chapter": 12,
+        "title": "Microkernel Architecture Style",
+        "file_pages": [
+          169,
+          182
+        ],
+        "missions": [
+          "40",
+          "107"
+        ]
+      },
+      {
+        "ref": "F13",
+        "chapter": 13,
+        "title": "Service-Based Architecture Style",
+        "file_pages": [
+          183,
+          198
+        ],
+        "missions": [
+          "41",
+          "107"
+        ]
+      },
+      {
+        "ref": "F14",
+        "chapter": 14,
+        "title": "Event-Driven Architecture Style",
+        "file_pages": [
+          199,
+          230
+        ],
+        "missions": [
+          "42"
+        ]
+      },
+      {
+        "ref": "F15",
+        "chapter": 15,
+        "title": "Space-Based Architecture Style",
+        "file_pages": [
+          231,
+          254
+        ],
+        "missions": [
+          "43"
+        ]
+      },
+      {
+        "ref": "F16",
+        "chapter": 16,
+        "title": "Orchestration-Driven Service-Oriented Architecture",
+        "file_pages": [
+          255,
+          264
+        ],
+        "missions": [
+          "44"
+        ]
+      },
+      {
+        "ref": "F17",
+        "chapter": 17,
+        "title": "Microservices Architecture",
+        "file_pages": [
+          265,
+          286
+        ],
+        "missions": [
+          "45"
+        ]
+      },
+      {
+        "ref": "F18",
+        "chapter": 18,
+        "title": "Choosing the Appropriate Architecture Style",
+        "file_pages": [
+          287,
+          298
+        ],
+        "missions": [
+          "46"
+        ]
+      },
+      {
+        "ref": "F19",
+        "chapter": 19,
+        "title": "Architecture Decisions",
+        "file_pages": [
+          301,
+          316
+        ],
+        "missions": [
+          "47"
+        ]
+      },
+      {
+        "ref": "F20",
+        "chapter": 20,
+        "title": "Analyzing Architecture Risk",
+        "file_pages": [
+          317,
+          334
+        ],
+        "missions": [
+          "48"
+        ]
+      },
+      {
+        "ref": "F21",
+        "chapter": 21,
+        "title": "Diagramming and Presenting Architecture",
+        "file_pages": [
+          335,
+          344
+        ],
+        "missions": [
+          "49"
+        ]
+      },
+      {
+        "ref": "F22",
+        "chapter": 22,
+        "title": "Making Teams Effective",
+        "file_pages": [
+          345,
+          366
+        ],
+        "missions": [
+          "50"
+        ]
+      },
+      {
+        "ref": "F23",
+        "chapter": 23,
+        "title": "Negotiation and Leadership Skills",
+        "file_pages": [
+          367,
+          384
+        ],
+        "missions": [
+          "51"
+        ]
+      },
+      {
+        "ref": "F24",
+        "chapter": 24,
+        "title": "Developing a Career Path",
+        "file_pages": [
+          385,
+          392
+        ],
+        "missions": [
+          "52"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "A Philosophy of Software Design (2nd edition)",
+    "author": "John Ousterhout",
+    "chapters": [
+      {
+        "ref": "P1",
+        "chapter": 1,
+        "title": "Introduction (It’s All About Complexity)",
+        "missions": [
+          "53"
+        ]
+      },
+      {
+        "ref": "P2",
+        "chapter": 2,
+        "title": "The Nature of Complexity",
+        "missions": [
+          "54"
+        ]
+      },
+      {
+        "ref": "P3",
+        "chapter": 3,
+        "title": "Working Code Isn’t Enough",
+        "missions": [
+          "55"
+        ]
+      },
+      {
+        "ref": "P4",
+        "chapter": 4,
+        "title": "Modules Should Be Deep",
+        "missions": [
+          "56",
+          "104",
+          "106"
+        ]
+      },
+      {
+        "ref": "P5",
+        "chapter": 5,
+        "title": "Information Hiding (and Leakage)",
+        "missions": [
+          "57",
+          "105"
+        ]
+      },
+      {
+        "ref": "P6",
+        "chapter": 6,
+        "title": "General-Purpose Modules Are Deeper",
+        "missions": [
+          "58",
+          "106"
+        ]
+      },
+      {
+        "ref": "P7",
+        "chapter": 7,
+        "title": "Different Layer, Different Abstraction",
+        "missions": [
+          "59",
+          "106",
+          "108"
+        ]
+      },
+      {
+        "ref": "P8",
+        "chapter": 8,
+        "title": "Pull Complexity Downwards",
+        "missions": [
+          "60"
+        ]
+      },
+      {
+        "ref": "P9",
+        "chapter": 9,
+        "title": "Better Together Or Better Apart?",
+        "missions": [
+          "61",
+          "106"
+        ]
+      },
+      {
+        "ref": "P10",
+        "chapter": 10,
+        "title": "Define Errors Out Of Existence",
+        "missions": [
+          "62"
+        ]
+      },
+      {
+        "ref": "P11",
+        "chapter": 11,
+        "title": "Design it Twice",
+        "missions": [
+          "63"
+        ]
+      },
+      {
+        "ref": "P12",
+        "chapter": 12,
+        "title": "Why Write Comments? The Four Excuses",
+        "missions": [
+          "64"
+        ]
+      },
+      {
+        "ref": "P13",
+        "chapter": 13,
+        "title": "Comments Should Describe Things that Aren’t Obvious from the Code",
+        "missions": [
+          "65",
+          "107"
+        ]
+      },
+      {
+        "ref": "P14",
+        "chapter": 14,
+        "title": "Choosing Names",
+        "missions": [
+          "66"
+        ]
+      },
+      {
+        "ref": "P15",
+        "chapter": 15,
+        "title": "Write the Comments First",
+        "missions": [
+          "67"
+        ]
+      },
+      {
+        "ref": "P16",
+        "chapter": 16,
+        "title": "Modifying Existing Code",
+        "missions": [
+          "68"
+        ]
+      },
+      {
+        "ref": "P17",
+        "chapter": 17,
+        "title": "Consistency",
+        "missions": [
+          "69"
+        ]
+      },
+      {
+        "ref": "P18",
+        "chapter": 18,
+        "title": "Code Should be Obvious",
+        "missions": [
+          "70"
+        ]
+      },
+      {
+        "ref": "P19",
+        "chapter": 19,
+        "title": "Software Trends",
+        "missions": [
+          "71"
+        ]
+      },
+      {
+        "ref": "P20",
+        "chapter": 20,
+        "title": "Designing for Performance",
+        "missions": [
+          "72"
+        ]
+      },
+      {
+        "ref": "P21",
+        "chapter": 21,
+        "title": "Decide What Matters",
+        "missions": [
+          "73"
+        ]
+      },
+      {
+        "ref": "P22",
+        "chapter": 22,
+        "title": "Conclusion",
+        "missions": [
+          "74",
+          "106"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Software Architecture: The Hard Parts",
+    "author": "Neal Ford, Mark Richards, Pramod Sadalage and Zhamak Dehghani",
+    "chapters": [
+      {
+        "ref": "H1",
+        "chapter": 1,
+        "title": "What Happens When There Are No “Best Practices”?",
+        "file_pages": [
+          19,
+          40
+        ],
+        "missions": [
+          "75"
+        ]
+      },
+      {
+        "ref": "H2",
+        "chapter": 2,
+        "title": "Discerning Coupling in Software Architecture",
+        "file_pages": [
+          43,
+          62
+        ],
+        "missions": [
+          "76",
+          "104",
+          "105"
+        ]
+      },
+      {
+        "ref": "H3",
+        "chapter": 3,
+        "title": "Architectural Modularity",
+        "file_pages": [
+          63,
+          80
+        ],
+        "missions": [
+          "77"
+        ]
+      },
+      {
+        "ref": "H4",
+        "chapter": 4,
+        "title": "Architectural Decomposition",
+        "file_pages": [
+          81,
+          98
+        ],
+        "missions": [
+          "78",
+          "109"
+        ]
+      },
+      {
+        "ref": "H5",
+        "chapter": 5,
+        "title": "Component-Based Decomposition Patterns",
+        "file_pages": [
+          99,
+          148
+        ],
+        "missions": [
+          "79"
+        ]
+      },
+      {
+        "ref": "H6",
+        "chapter": 6,
+        "title": "Pulling Apart Operational Data",
+        "file_pages": [
+          149,
+          202
+        ],
+        "missions": [
+          "80",
+          "112"
+        ]
+      },
+      {
+        "ref": "H7",
+        "chapter": 7,
+        "title": "Service Granularity",
+        "file_pages": [
+          203,
+          234
+        ],
+        "missions": [
+          "81"
+        ]
+      },
+      {
+        "ref": "H8",
+        "chapter": 8,
+        "title": "Reuse Patterns",
+        "file_pages": [
+          237,
+          266
+        ],
+        "missions": [
+          "82",
+          "107"
+        ]
+      },
+      {
+        "ref": "H9",
+        "chapter": 9,
+        "title": "Data Ownership and Distributed Transactions",
+        "file_pages": [
+          267,
+          300
+        ],
+        "missions": [
+          "83",
+          "108"
+        ]
+      },
+      {
+        "ref": "H10",
+        "chapter": 10,
+        "title": "Distributed Data Access",
+        "file_pages": [
+          301,
+          316
+        ],
+        "missions": [
+          "84"
+        ]
+      },
+      {
+        "ref": "H11",
+        "chapter": 11,
+        "title": "Managing Distributed Workflows",
+        "file_pages": [
+          317,
+          340
+        ],
+        "missions": [
+          "85"
+        ]
+      },
+      {
+        "ref": "H12",
+        "chapter": 12,
+        "title": "Transactional Sagas",
+        "file_pages": [
+          341,
+          382
+        ],
+        "missions": [
+          "86",
+          "112"
+        ]
+      },
+      {
+        "ref": "H13",
+        "chapter": 13,
+        "title": "Contracts",
+        "file_pages": [
+          383,
+          398
+        ],
+        "missions": [
+          "87"
+        ]
+      },
+      {
+        "ref": "H14",
+        "chapter": 14,
+        "title": "Managing Analytical Data",
+        "file_pages": [
+          399,
+          416
+        ],
+        "missions": [
+          "88",
+          "115"
+        ]
+      },
+      {
+        "ref": "H15",
+        "chapter": 15,
+        "title": "Build Your Own Trade-Off Analysis",
+        "file_pages": [
+          417,
+          434
+        ],
+        "missions": [
+          "89"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Designing Data-Intensive Applications (2nd edition)",
+    "author": "Martin Kleppmann and Chris Riccomini",
+    "chapters": [
+      {
+        "ref": "D1",
+        "chapter": 1,
+        "title": "Trade-Offs in Data Systems Architecture",
+        "file_pages": [
+          25,
+          56
+        ],
+        "missions": [
+          "90"
+        ]
+      },
+      {
+        "ref": "D2",
+        "chapter": 2,
+        "title": "Defining Nonfunctional Requirements",
+        "file_pages": [
+          57,
+          88
+        ],
+        "missions": [
+          "91"
+        ]
+      },
+      {
+        "ref": "D3",
+        "chapter": 3,
+        "title": "Data Models and Query Languages",
+        "file_pages": [
+          89,
+          138
+        ],
+        "missions": [
+          "92",
+          "113"
+        ]
+      },
+      {
+        "ref": "D4",
+        "chapter": 4,
+        "title": "Storage and Retrieval",
+        "file_pages": [
+          139,
+          184
+        ],
+        "missions": [
+          "93",
+          "110"
+        ]
+      },
+      {
+        "ref": "D5",
+        "chapter": 5,
+        "title": "Encoding and Evolution",
+        "file_pages": [
+          185,
+          220
+        ],
+        "missions": [
+          "94",
+          "108"
+        ]
+      },
+      {
+        "ref": "D6",
+        "chapter": 6,
+        "title": "Replication",
+        "file_pages": [
+          221,
+          274
+        ],
+        "missions": [
+          "95"
+        ]
+      },
+      {
+        "ref": "D7",
+        "chapter": 7,
+        "title": "Sharding",
+        "file_pages": [
+          275,
+          300
+        ],
+        "missions": [
+          "96",
+          "109"
+        ]
+      },
+      {
+        "ref": "D8",
+        "chapter": 8,
+        "title": "Transactions",
+        "file_pages": [
+          301,
+          368
+        ],
+        "missions": [
+          "97",
+          "112"
+        ]
+      },
+      {
+        "ref": "D9",
+        "chapter": 9,
+        "title": "The Trouble with Distributed Systems",
+        "file_pages": [
+          369,
+          424
+        ],
+        "missions": [
+          "98",
+          "111"
+        ]
+      },
+      {
+        "ref": "D10",
+        "chapter": 10,
+        "title": "Consistency and Consensus",
+        "file_pages": [
+          425,
+          474
+        ],
+        "missions": [
+          "99",
+          "111"
+        ]
+      },
+      {
+        "ref": "D11",
+        "chapter": 11,
+        "title": "Batch Processing",
+        "file_pages": [
+          475,
+          510
+        ],
+        "missions": [
+          "100",
+          "113"
+        ]
+      },
+      {
+        "ref": "D12",
+        "chapter": 12,
+        "title": "Stream Processing",
+        "file_pages": [
+          511,
+          562
+        ],
+        "missions": [
+          "101",
+          "114"
+        ]
+      },
+      {
+        "ref": "D13",
+        "chapter": 13,
+        "title": "A Philosophy of Streaming Systems",
+        "file_pages": [
+          563,
+          608
+        ],
+        "missions": [
+          "102",
+          "114",
+          "115"
+        ]
+      },
+      {
+        "ref": "D14",
+        "chapter": 14,
+        "title": "Doing the Right Thing",
+        "file_pages": [
+          609,
+          626
+        ],
+        "missions": [
+          "103",
+          "115"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Designing Data-Intensive Applications (1st edition)",
+    "author": "Martin Kleppmann",
+    "chapters": [
+      {
+        "ref": "O1",
+        "chapter": 1,
+        "title": "Reliable, Scalable, and Maintainable Applications",
+        "file_pages": [
+          25,
+          48
+        ],
+        "missions": [
+          "91"
+        ]
+      },
+      {
+        "ref": "O2",
+        "chapter": 2,
+        "title": "Data Models and Query Languages",
+        "file_pages": [
+          49,
+          90
+        ],
+        "missions": [
+          "92",
+          "113"
+        ]
+      },
+      {
+        "ref": "O3",
+        "chapter": 3,
+        "title": "Storage and Retrieval",
+        "file_pages": [
+          91,
+          132
+        ],
+        "missions": [
+          "110",
+          "93"
+        ]
+      },
+      {
+        "ref": "O4",
+        "chapter": 4,
+        "title": "Encoding and Evolution",
+        "file_pages": [
+          133,
+          166
+        ],
+        "missions": [
+          "108",
+          "94"
+        ]
+      },
+      {
+        "ref": "O5",
+        "chapter": 5,
+        "title": "Replication",
+        "file_pages": [
+          173,
+          220
+        ],
+        "missions": [
+          "95"
+        ]
+      },
+      {
+        "ref": "O6",
+        "chapter": 6,
+        "title": "Partitioning",
+        "file_pages": [
+          221,
+          242
+        ],
+        "missions": [
+          "109",
+          "96"
+        ]
+      },
+      {
+        "ref": "O7",
+        "chapter": 7,
+        "title": "Transactions",
+        "file_pages": [
+          243,
+          294
+        ],
+        "missions": [
+          "112",
+          "97"
+        ]
+      },
+      {
+        "ref": "O8",
+        "chapter": 8,
+        "title": "The Trouble with Distributed Systems",
+        "file_pages": [
+          295,
+          342
+        ],
+        "missions": [
+          "111",
+          "98"
+        ]
+      },
+      {
+        "ref": "O9",
+        "chapter": 9,
+        "title": "Consistency and Consensus",
+        "file_pages": [
+          343,
+          406
+        ],
+        "missions": [
+          "111",
+          "99"
+        ]
+      },
+      {
+        "ref": "O10",
+        "chapter": 10,
+        "title": "Batch Processing",
+        "file_pages": [
+          411,
+          460
+        ],
+        "missions": [
+          "113",
+          "100"
+        ]
+      },
+      {
+        "ref": "O11",
+        "chapter": 11,
+        "title": "Stream Processing",
+        "file_pages": [
+          461,
+          510
+        ],
+        "missions": [
+          "114",
+          "101"
+        ]
+      },
+      {
+        "ref": "O12",
+        "chapter": 12,
+        "title": "The Future of Data Systems",
+        "file_pages": [
+          511,
+          574
+        ],
+        "missions": [
+          "115",
+          "102",
+          "114",
+          "103"
+        ]
+      }
+    ]
+  }
+]

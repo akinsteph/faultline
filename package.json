@@ -1,0 +1,35 @@
+{
+  "name": "faultline-learning",
+  "version": "4.0.0",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check.mjs",
+    "validate": "node scripts/validate.mjs",
+    "format": "prettier --write \"src/**/*.js\" src/styles.css \"scripts/*.mjs\" \"test/*.js\" index.html vite.config.js"
+  },
+  "license": "MIT",
+  "description": "Learn architecture and distributed systems through interactive failure scenarios.",
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "vite": "^7.3.8"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akinsteph/faultline.git"
+  },
+  "bugs": {
+    "url": "https://github.com/akinsteph/faultline/issues"
+  },
+  "homepage": "https://github.com/akinsteph/faultline"
+}

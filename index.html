@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f4ee" />
+    <meta
+      name="description"
+      content="Learn software architecture and distributed systems by predicting, building, testing and defending real engineering decisions."
+    />
+    <title>Faultline | Engineering lab</title>
+  </head>
+  <body>
+    <header class="header">
+      <a class="brand" href="./" aria-label="Faultline home"
+        ><span class="mark" aria-hidden="true"><i></i></span
+        ><span class="brandname"
+          >Faultline<small>Engineering lab</small></span
+        ></a
+      >
+      <div class="header-right">
+        <div class="header-progress" aria-label="Course progress">
+          <div class="progress"><span id="headBar"></span></div>
+          <strong id="headCount">0 / 115</strong>
+        </div>
+        <span class="xp" id="xp">0 XP</span>
+        <button
+          class="small quiet only-mobile"
+          id="mapBtn"
+          aria-label="Open course map"
+        >
+          Map
+        </button>
+        <button class="small quiet" id="focusBtn">Focus</button
+        ><button class="small quiet" id="settingsBtn">Progress</button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="nav" id="nav" aria-label="Mission map"></aside>
+      <main class="main" id="main"><p>Loading your workspace…</p></main>
+    </div>
+    <div id="toast" class="toast hidden" role="status"></div>
+    <div id="modal" class="modal-back hidden"></div>
+    <input
+      type="file"
+      id="importProgress"
+      accept=".json,application/json"
+      hidden
+    /><input
+      type="file"
+      id="importReport"
+      accept=".json,application/json"
+      hidden
+    />
+    <noscript>Faultline needs JavaScript to run its exercises.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

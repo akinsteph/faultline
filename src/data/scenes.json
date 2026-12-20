@@ -1,0 +1,5407 @@
+{
+  "01": {
+    "nodes": [
+      "Buyers A",
+      "Buyers B",
+      "Seat A1"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Waiting",
+          "Waiting",
+          "Available"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Book requested",
+          "Waiting",
+          "Available"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Request pending",
+          "Book requested",
+          "Contested"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Confirmed (example)",
+          "Declined",
+          "Booked"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "2 buyers compete for 1 seat",
+    "outcome": "1 accepted; 0 seats left"
+  },
+  "02": {
+    "nodes": [
+      "Worker A",
+      "Worker B",
+      "Wallet"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Reads ₦100",
+          "Reads ₦100",
+          "₦100"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Approves ₦60",
+          "Approves ₦60",
+          "₦100"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Writes ₦40",
+          "Writes ₦40",
+          "₦40"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "₦60 paid",
+          "₦60 paid",
+          "₦40 (wrong)"
+        ],
+        "event": 4,
+        "tone": "fault"
+      }
+    ],
+    "context": "Two reads observe the same balance",
+    "outcome": "₦120 approved from ₦100"
+  },
+  "03": {
+    "nodes": [
+      "Alice",
+      "Transaction",
+      "Bob"
+    ],
+    "frames": [
+      {
+        "values": [
+          "₦100",
+          "Open",
+          "₦20"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "₦65 staged",
+          "Debit staged",
+          "₦20"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "₦65 staged",
+          "Credit fails",
+          "₦20"
+        ],
+        "event": 3,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "₦100",
+          "Rolled back",
+          "₦20"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Transfer ₦35",
+    "outcome": "Total remains ₦120"
+  },
+  "04": {
+    "nodes": [
+      "Transaction A",
+      "Database",
+      "Transaction B"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Snapshot v1: ₦100",
+          "₦100",
+          "Open"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Snapshot v1: ₦100",
+          "₦80",
+          "Committed ₦80"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "RC: ₦80 / RR: ₦100",
+          "₦80",
+          "Done"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Isolation chosen",
+          "₦80",
+          "Done"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "One read before another commit",
+    "outcome": "Read behavior depends on isolation"
+  },
+  "05": {
+    "nodes": [
+      "Worker A",
+      "Worker B",
+      "Lock table"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Holds wallet 1",
+          "Waiting",
+          "1:A"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Holds wallet 1",
+          "Holds wallet 2",
+          "1:A, 2:B"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Needs wallet 2",
+          "Needs wallet 1",
+          "Cycle detected"
+        ],
+        "event": 3,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Resumes",
+          "Aborted (example)",
+          "2 released"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Both workers need two wallets",
+    "outcome": "One abort breaks the wait cycle"
+  },
+  "06": {
+    "nodes": [
+      "Editor A",
+      "Editor B",
+      "Record"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Read v7",
+          "Read v7",
+          "v7 · old"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Saved v8",
+          "Read v7",
+          "v8 · A"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Saved v8",
+          "Conflict v7 ≠ v8",
+          "v8 · A"
+        ],
+        "event": 3,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Saved v8",
+          "Reloads v8",
+          "v8 · A"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Two edits start from version 7",
+    "outcome": "Only one version-7 edit commits"
+  },
+  "07": {
+    "nodes": [
+      "Debit A",
+      "Debit B",
+      "Wallet"
+    ],
+    "frames": [
+      {
+        "values": [
+          "₦60 requested",
+          "₦60 requested",
+          "₦100"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Approved",
+          "Pending",
+          "₦40"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Approved",
+          "Declined",
+          "₦40"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "₦60 posted",
+          "No effect",
+          "₦40"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Each debit has its own operation ID",
+    "outcome": "No negative balance"
+  },
+  "08": {
+    "nodes": [
+      "Query",
+      "Index",
+      "Rows"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Scan A, B, C",
+          "None",
+          "A · B · C"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Build lookup",
+          "A→1 B→2 C→3",
+          "A · B · C"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Seek B",
+          "B→2",
+          "B found"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Update A",
+          "Maintain pointer",
+          "A changed"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Find one item among many",
+    "outcome": "Fewer rows examined; maintenance cost"
+  },
+  "09": {
+    "nodes": [
+      "Client",
+      "Cache",
+      "Database"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Read t=0",
+          "Miss",
+          "Free"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Read t=2",
+          "Hit: free",
+          "Free"
+        ],
+        "event": 2,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Earlier result",
+          "Free until t=5",
+          "Booked"
+        ],
+        "event": 3,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Read t=5",
+          "Miss → booked",
+          "Booked"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Cache lifetime is 5 time units",
+    "outcome": "Expiry permits a fresh database read"
+  },
+  "10": {
+    "nodes": [
+      "Read stream",
+      "Cache (2 slots)",
+      "Evicted"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Read A",
+          "A · —",
+          "—"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Read B",
+          "A · B",
+          "—"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Read A",
+          "B · A",
+          "—"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Read C",
+          "A · C",
+          "B"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Capacity = 2; least recent goes first",
+    "outcome": "A stays in cache"
+  },
+  "11": {
+    "nodes": [
+      "Worker A",
+      "Worker B",
+      "Protected record"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Token 1 · paused",
+          "Waiting",
+          "Latest token 0"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Lease expired",
+          "Token 2",
+          "Latest token 0"
+        ],
+        "event": 2,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Paused",
+          "Writes B",
+          "Token 2 · B"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Stale write rejected",
+          "Written",
+          "Token 2 · B"
+        ],
+        "event": 4,
+        "tone": "fault"
+      }
+    ],
+    "context": "Lease expiry does not stop a paused worker",
+    "outcome": "Resource rejects stale token 1"
+  },
+  "12": {
+    "nodes": [
+      "Primary",
+      "Replica",
+      "Client"
+    ],
+    "frames": [
+      {
+        "values": [
+          "v8 · booked",
+          "v7 · free",
+          "Requires v8"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "v8 · booked",
+          "v7 · free",
+          "Replica stale"
+        ],
+        "event": 2,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "v8 · booked",
+          "v7 · free",
+          "Read v8 minimum"
+        ],
+        "event": 3,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Returns booked",
+          "Catching up",
+          "Read satisfied"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Writes and replica application are separate",
+    "outcome": "Session read needs fresh enough data"
+  },
+  "13": {
+    "nodes": [
+      "Incoming",
+      "Queue (5 slots)",
+      "Workers"
+    ],
+    "frames": [
+      {
+        "values": [
+          "8 arrivals",
+          "0 waiting",
+          "2 per tick"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "5 admitted",
+          "5 waiting",
+          "Ready"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "3 rejected",
+          "3 waiting",
+          "2 complete"
+        ],
+        "event": 3,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "No new arrivals",
+          "0 waiting",
+          "5 complete"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Arrival rate exceeds service rate",
+    "outcome": "Bounded queue: 3 rejected"
+  },
+  "14": {
+    "nodes": [
+      "Broker",
+      "Worker",
+      "Durable result"
+    ],
+    "frames": [
+      {
+        "values": [
+          "J1 delivered",
+          "Processing",
+          "None"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "J1 in flight",
+          "Commit J1",
+          "J1 saved"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "No ACK",
+          "Crashed",
+          "J1 saved"
+        ],
+        "event": 3,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "J1 redelivered",
+          "Duplicate ACK",
+          "1 effect"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Crash after commit, before ACK",
+    "outcome": "Durable effect happens once"
+  },
+  "15": {
+    "nodes": [
+      "Client",
+      "Provider",
+      "Retry budget"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Attempt 1",
+          "Transient error",
+          "3 remaining"
+        ],
+        "event": 1,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Wait 2s",
+          "Transient error",
+          "2 remaining"
+        ],
+        "event": 2,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Wait 4s",
+          "Transient error",
+          "1 remaining"
+        ],
+        "event": 3,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Attempt 4",
+          "Final outcome",
+          "Stop after budget"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Retries cost time and capacity",
+    "outcome": "Bounded retries"
+  },
+  "16": {
+    "nodes": [
+      "Order DB",
+      "Outbox",
+      "Broker"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Order committed",
+          "Pending O1",
+          "Empty"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Order committed",
+          "Pending O1",
+          "Unavailable"
+        ],
+        "event": 2,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Order committed",
+          "Relay resumes",
+          "Available"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Order committed",
+          "Published / marked",
+          "O1 received"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Order and outbox share a transaction",
+    "outcome": "Crash does not erase the event"
+  },
+  "17": {
+    "nodes": [
+      "Producer",
+      "Partition 0",
+      "Partition 1"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Wallet A writes",
+          "A · offset 0",
+          "Empty"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Wallet B writes",
+          "A · offset 0",
+          "B · offset 0"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "A writes again",
+          "A0 → A1",
+          "B0"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Consumer reads",
+          "Ordered in P0",
+          "Ordered in P1"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Events for the same key share a partition",
+    "outcome": "No global order assumed"
+  },
+  "18": {
+    "nodes": [
+      "Client",
+      "Purchase service",
+      "Charge record"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Key K · ₦500",
+          "Creates operation",
+          "₦500 once"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Response lost",
+          "Outcome recorded",
+          "₦500 once"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Retry K · ₦500",
+          "Recognizes key",
+          "₦500 once"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Receives status",
+          "Replays result",
+          "₦500 once"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Retry uses same key and payload",
+    "outcome": "One charge"
+  },
+  "19": {
+    "nodes": [
+      "Journal",
+      "Debit account",
+      "Credit account"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Open",
+          "₦0",
+          "₦0"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Posting 1",
+          "₦10 debit",
+          "₦0"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Posting 2",
+          "₦10 debit",
+          "₦10 credit"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Balanced",
+          "Total ₦10",
+          "Total ₦10"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "A journal must balance",
+    "outcome": "Debits = credits"
+  },
+  "20": {
+    "nodes": [
+      "Payment service",
+      "Provider",
+      "Local status"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Submit P",
+          "Processing",
+          "Pending"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Await response",
+          "P succeeded",
+          "Pending"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Timeout",
+          "P succeeded",
+          "Unknown"
+        ],
+        "event": 3,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Query P",
+          "P succeeded",
+          "Succeeded"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Provider can commit before response arrives",
+    "outcome": "Resolve original reference, do not charge again"
+  },
+  "21": {
+    "nodes": [
+      "Webhook stream",
+      "Dedup / version",
+      "Payment"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Event E3 · v3",
+          "New event",
+          "Succeeded"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "E3 again",
+          "Duplicate",
+          "Succeeded"
+        ],
+        "event": 2,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Event E1 · v1",
+          "Stale",
+          "Succeeded"
+        ],
+        "event": 3,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "No new effect",
+          "Ignored",
+          "Succeeded"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Delivery may repeat and reorder",
+    "outcome": "Terminal state remains succeeded"
+  },
+  "22": {
+    "nodes": [
+      "Buyer A",
+      "Seat",
+      "Buyer B"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Hold until t=5",
+          "Held by A",
+          "Waiting"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Hold expires",
+          "Available",
+          "Waiting"
+        ],
+        "event": 2,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Payment pending",
+          "Booked by B",
+          "Confirmed"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Late payment",
+          "Still booked by B",
+          "Confirmed"
+        ],
+        "event": 4,
+        "tone": "fault"
+      }
+    ],
+    "context": "Payments and holds can race",
+    "outcome": "Late payment needs compensation"
+  },
+  "23": {
+    "nodes": [
+      "Group A (3)",
+      "Network link",
+      "Group B (2)"
+    ],
+    "frames": [
+      {
+        "values": [
+          "3 connected",
+          "Connected",
+          "2 connected"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "3 connected",
+          "Partitioned",
+          "2 connected"
+        ],
+        "event": 2,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Quorum reached",
+          "Partitioned",
+          "No majority"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "May commit",
+          "Partitioned",
+          "Reject conflicting commit"
+        ],
+        "event": 4,
+        "tone": "fault"
+      }
+    ],
+    "context": "Five nodes, quorum is three",
+    "outcome": "Minority cannot independently commit"
+  },
+  "24": {
+    "nodes": [
+      "Old leader L1",
+      "Election quorum",
+      "New leader L2"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Term 4",
+          "5 nodes",
+          "Follower"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Isolated",
+          "3 reachable",
+          "Candidate"
+        ],
+        "event": 2,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Term 4 stale",
+          "3 votes",
+          "Leader term 5"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Stale rejected",
+          "Current term 5",
+          "New commands"
+        ],
+        "event": 4,
+        "tone": "fault"
+      }
+    ],
+    "context": "Leader must have current term",
+    "outcome": "Reject stale leader command"
+  },
+  "25": {
+    "nodes": [
+      "Requests",
+      "Latency samples",
+      "Operator"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Typical traffic",
+          "20 ms · 20 ms",
+          "Normal"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Slow tail",
+          "20 ms · 500 ms",
+          "Investigate"
+        ],
+        "event": 2,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Percentiles",
+          "p95 / p99",
+          "Tail visible"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Check queue/locks",
+          "Measure under load",
+          "Find bottleneck"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "A mean can conceal slow requests",
+    "outcome": "Measure latency distribution"
+  },
+  "26": {
+    "nodes": [
+      "Caller",
+      "Circuit breaker",
+      "Provider"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Request allowed",
+          "Closed",
+          "Healthy"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Failures accrue",
+          "Threshold reached",
+          "Failing"
+        ],
+        "event": 2,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Rejected early",
+          "Open",
+          "Not contacted"
+        ],
+        "event": 3,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Probe succeeds",
+          "Closed",
+          "Recovered"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "A breaker protects capacity",
+    "outcome": "Recovery is tested with a probe"
+  },
+  "27": {
+    "nodes": [
+      "Alert",
+      "API + provider",
+      "Ledger"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Mismatch rises",
+          "Operation P",
+          "Missing P"
+        ],
+        "event": 1,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Trace ID P",
+          "P succeeded",
+          "Missing P"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Compare sources",
+          "P succeeded",
+          "Reconcile P"
+        ],
+        "event": 3,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Recovery logged",
+          "P confirmed",
+          "P present"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "Investigate with shared operation ID",
+    "outcome": "Authoritative result restored with audit"
+  },
+  "28": {
+    "nodes": [
+      "Buyer A",
+      "Reservation / seat",
+      "Provider & B"
+    ],
+    "frames": [
+      {
+        "values": [
+          "Requests seat",
+          "Available",
+          "B requests seat"
+        ],
+        "event": 1,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "A holds seat",
+          "Held by A",
+          "Payment starts"
+        ],
+        "event": 2,
+        "tone": "steady"
+      },
+      {
+        "values": [
+          "Payment result lost",
+          "Hold expires",
+          "B may hold"
+        ],
+        "event": 3,
+        "tone": "fault"
+      },
+      {
+        "values": [
+          "Late A result",
+          "Never two owners",
+          "Compensate if needed"
+        ],
+        "event": 4,
+        "tone": "steady"
+      }
+    ],
+    "context": "A distributed payment and reservation",
+    "outcome": "One owner, traceable compensation"
+  },
+  "29": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Shop launch",
+          "Unknown scope",
+          "No shared goals."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Revenue goal",
+          "Two teams",
+          "Need clear priorities."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Traffic doubles",
+          "Assumptions fail",
+          "A launch risk appears."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Trade-offs",
+          "Decision recorded",
+          "Validate using business evidence."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "The architecture job",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "30": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Slow article",
+          "Unknown cause",
+          "Readers leave."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Options offered",
+          "Cache or tune",
+          "Need measurement."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Stale page risk",
+          "Freshness matters",
+          "Cache alone may harm editors."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Compare",
+          "Small experiment",
+          "Choose from evidence."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Three good options",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "31": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Coupon rule",
+          "Five modules",
+          "Repeated meaning."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Change requested",
+          "Dependencies exposed",
+          "Five edits."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "One copy missed",
+          "Wrong price",
+          "Hidden coupling."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Group rule",
+          "Clear contract",
+          "Localize change."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Change ripple",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "32": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Booking",
+          "Feature list",
+          "No quality target."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Stakeholders",
+          "Speed and privacy",
+          "Trade-offs."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Peak load",
+          "Latency grows",
+          "Must protect access."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Priority",
+          "Quality budget",
+          "Test measurable targets."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "The quality budget",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "33": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Receipt request",
+          "Stated feature",
+          "No audit criteria."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Dispute",
+          "Missing trace",
+          "Need investigation."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Repeated payment",
+          "Duplicate risk",
+          "Need idempotency."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Confirm",
+          "Test criteria",
+          "Stakeholders agree scope."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Read between the requirements",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "34": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Module rule",
+          "Billing isolated",
+          "No automated check."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "New commit",
+          "UI imports internals",
+          "Boundary violation."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "CI gate",
+          "Fails import rule",
+          "Prevent regression."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Review",
+          "Exception documented",
+          "Rule evolves."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Fitness function gate",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "35": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Two services",
+          "Shared database",
+          "Coupled release."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Schema change",
+          "Both deploy",
+          "Independence illusion."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Inventory failure",
+          "Order impact",
+          "Runtime coupling."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Boundary",
+          "Shared or separate",
+          "Measure trade-offs."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "What deploys together?",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "36": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Publish feature",
+          "One large app",
+          "Unclear roles."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Responsibilities",
+          "Editing, delivery, billing",
+          "Map domain."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "High read load",
+          "Delivery differs",
+          "Adapt boundary."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Components",
+          "Explicit ownership",
+          "Review dependencies."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Find the components",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "37": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Local call",
+          "Fast direct return",
+          "One process."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Remote call",
+          "Network hop",
+          "Latency added."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Timeout",
+          "Unknown outcome",
+          "Partial failure."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Design",
+          "Timeout budgets",
+          "Treat remote effects explicitly."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "The network is not a function",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "38": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "UI",
+          "Service",
+          "Database."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Checkout",
+          "Policy layer",
+          "Rules applied."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Bypass",
+          "Direct SQL",
+          "Rule skipped."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Boundary check",
+          "Closed layer",
+          "Enforce invariant."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Layered checkout",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "39": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Image input",
+          "Resize",
+          "Original."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Resize complete",
+          "Optimize",
+          "Smaller file."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Validation fails",
+          "Stop or quarantine",
+          "No invalid output."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Pipeline",
+          "Retry failed task",
+          "Preserve valid results."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "The publishing assembly line",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "40": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Editor core",
+          "Export registry",
+          "PDF plug-in."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "New format",
+          "Register plugin",
+          "Core unchanged."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Plug-in crash",
+          "Isolate failure",
+          "Core still usable."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Upgrade",
+          "Contract version",
+          "Reject incompatible plug-in."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Plug-in station",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "41": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Retail",
+          "Catalog and order domains",
+          "Shared DB."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Team split",
+          "Coarse services",
+          "Fewer deployments."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Schema change",
+          "Both affected",
+          "Coupled data."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Plan",
+          "Compatible migration",
+          "Manage shared schema."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Coarse domain services",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "42": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Order saved",
+          "OrderPlaced",
+          "Durable event."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Broker",
+          "Inventory and email",
+          "Consumers independent."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Email down",
+          "Retry queue",
+          "Order remains valid."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Recovery",
+          "Deduplicate event",
+          "Resume."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Events at the station",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "43": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Ticket burst",
+          "DB overloaded",
+          "Queue builds."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Processing grid",
+          "More units",
+          "Work spread."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Cache collision",
+          "Two claims",
+          "Durability and correctness risk."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Durable state",
+          "Recovery planned",
+          "Verify seat ownership."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "The burst arena",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "44": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Customer workflow",
+          "Service taxonomy",
+          "Shared capabilities."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Engine",
+          "Calls enterprise service",
+          "Reuse."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Shared service upgrade",
+          "Multiple flows affected",
+          "Change coupling."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Review",
+          "Version contracts",
+          "Isolate failure."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "The enterprise conductor",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "45": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Publication",
+          "Subscription rules",
+          "Separate capabilities."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Services",
+          "Owned data",
+          "Explicit APIs."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Shared transaction",
+          "Boundary crossed",
+          "Need consistency strategy."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Measure",
+          "Independent deploy",
+          "Validate autonomy."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "A service owns a business capability",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "46": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Small team",
+          "One product",
+          "Few deployment needs."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Alternatives",
+          "Several styles",
+          "Different costs."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "New demand",
+          "Independent scaling",
+          "Review trigger."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "ADR",
+          "Choose now",
+          "Define revisit criteria."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Choose the least costly fit",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "47": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Cache debate",
+          "Old chat",
+          "Reason lost."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Decision",
+          "Context and options",
+          "Record evidence."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Workload changes",
+          "Old trade-off",
+          "Revisit trigger."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "New ADR",
+          "Supersedes prior",
+          "Keep history."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Decision detective",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "48": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Sale launch",
+          "Many risks",
+          "Unranked."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Workshop",
+          "Likelihood × impact",
+          "Prioritize."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "PSP outage",
+          "Checkout uncertainty",
+          "Mitigate and test."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Owner",
+          "Evidence",
+          "Reassess residual risk."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Risk storm",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "49": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Stakeholder",
+          "Context view",
+          "Goal clear."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Engineer",
+          "Container view",
+          "Boundaries clear."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Timeout",
+          "Sequence view",
+          "Unknown outcome visible."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Review",
+          "Labels and legend",
+          "Audience understands."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Draw the system",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "50": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Team",
+          "Blocked PRs",
+          "Slow change."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Decision rights",
+          "Guardrails",
+          "Local autonomy."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Release issue",
+          "Checklist missing",
+          "Improve feedback."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Architect",
+          "Mentor and review",
+          "Focus on significant risks."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Help the team ship",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "51": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Launch date",
+          "Three positions",
+          "Conflict."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Interests",
+          "Revenue, safety, effort",
+          "Common goals."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Risk discovered",
+          "Unsafe full launch",
+          "Change scope."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Agreement",
+          "Safe staged launch",
+          "Review after evidence."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Negotiate a better decision",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "52": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Skill gap",
+          "Too many tools",
+          "No priority."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Radar",
+          "Choose an area",
+          "Short test."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Result",
+          "Tool trade-offs",
+          "Evidence not hype."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Review",
+          "Adjust radar",
+          "Next experiment."
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Your technology radar",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "53": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Small app",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Feature growth",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Change amplification",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Feature growth",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Complexity is the opponent",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "54": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Flag rule",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Seven callers",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Missed dependency",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Seven callers",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Measure the ripple",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "55": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Friday release",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Repeated bug",
+          "Design pressure",
+          "Tactical code solves today's problem quickly."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Debt grows",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Repeated bug",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Pay down design debt",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "56": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Five callers",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Six public steps",
+          "Design pressure",
+          "An interface is what callers need to know."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Setup misuse",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Six public steps",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "A deep module",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "57": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Raw HTTP",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Many parsers",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Duplicate knowledge",
+          "Failure or change",
+          "A new encoding breaks two of three parsers."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Many parsers",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Hide the secret",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "58": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Editor actions",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Duplicate insert",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Three variants",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Duplicate insert",
+          "Compare candidates",
+          "How general is general enough?"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "One reusable operation",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "59": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Controller",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Manager proxy",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Same meaning",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Manager proxy",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "A layer must add meaning",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "60": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "API callers",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Many options",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Repeated decisions",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Many options",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Own the awkward details",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "61": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Price logic",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Three modules",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Shared knowledge",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Three modules",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Better together or apart",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "62": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Delete request",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Item absent",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Expected state",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Item absent",
+          "Compare candidates",
+          "Which errors must remain visible and why?"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Make failure ordinary",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "63": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "First sketch",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Callback flow",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Assumption hidden",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Callback flow",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "The second design",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "64": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Retry code",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "No rationale",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Readers guess",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "No rationale",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Documentation that earns its place",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "65": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Reserve API",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Ambiguous ID",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Callers guess",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Ambiguous ID",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Write the missing information",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "66": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Timeout code",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "time variable",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Ambiguity",
+          "Failure or change",
+          "A 5-second timeout is treated as 5 ms."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "time variable",
+          "Compare candidates",
+          "Where is a short name appropriate?"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Names reveal intent",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "67": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "New method",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Eleven parameters",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Confusing contract",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Eleven parameters",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Draft the contract first",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "68": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Old module",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Stale docs",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Feature request",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Stale docs",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Leave the codebase better",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "69": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Three services",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Different names",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Mapping burden",
+          "Failure or change",
+          "One mapping uses the wrong ID type."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Different names",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Consistency is leverage",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "70": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Read request",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Hidden mutation",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Misleading name",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Hidden mutation",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Make the next step obvious",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "71": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Model hierarchy",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Repeated patterns",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "More interfaces",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Repeated patterns",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Patterns are hypotheses",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "72": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Slow checkouts",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Unknown bottleneck",
+          "Design pressure",
+          "Measure the system before changing it."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Guesswork",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Unknown bottleneck",
+          "Compare candidates",
+          "When is complexity justified for performance?"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Fast and simple",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "73": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Busy dashboard",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "All fields visible",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "No priority",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "All fields visible",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "What matters most?",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "74": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Working feature",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Design debt",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Difficult change",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Design debt",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "The design review",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "75": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Repair business",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Architecture choices",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Bad scenario",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Architecture choices",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "No best practice wins everywhere",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "76": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Dispatch",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Startup dependency",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Runtime calls",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Startup dependency",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Static versus runtime coupling",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "77": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Support app",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Slow releases",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Search hotspot",
+          "Failure or change",
+          "A search spike degrades ticket assignment."
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Slow releases",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Make the business case",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "78": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Legacy code",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Billing cycles",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Entangled design",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Billing cycles",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Can the monolith split?",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "79": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Monolith",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Nested packages",
+          "Design pressure",
+          "First identify and size real components."
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Unknown dependencies",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Nested packages",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Extract a domain in six steps",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "80": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Shared schema",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Domain map",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Direct joins",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Domain map",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Pull apart the database",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "81": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Registration",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Two possible boundaries",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Competing drivers",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Two possible boundaries",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "How small is a service?",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "82": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Three services",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Shared logic",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Release coupling",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Shared logic",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "The reuse decision",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "83": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Ticket status",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Two writers",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Unclear owner",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Two writers",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Who owns the record?",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "84": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Dispatch",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Remote customer read",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Slow calls",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Remote customer read",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Read across service boundaries",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "85": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Assign ticket",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Multiple steps",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "State unclear",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Multiple steps",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Who runs the workflow?",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "86": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Travel order",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Three local steps",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Separate commits",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Three local steps",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Saga tournament",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "87": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Event payload",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Full customer record",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Over-coupling",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Full customer record",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Contracts under change",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "88": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Ticket data",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Many reports",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Production overloaded",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Many reports",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Analytics has a different job",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "89": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Two alternatives",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Many dimensions",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Entangled choice",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Many dimensions",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Build your own trade-off analysis",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "90": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Checkout",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Reports",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Shared database",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Reports",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Choose your data system",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "91": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Feed request",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Follower skew",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Queue pressure",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Follower skew",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "The feed at rush hour",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "92": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Catalog",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Many relationships",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Mixed workload",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Many relationships",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Model the world",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "93": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Mixed queries",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Index choices",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Write pressure",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Index choices",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Inside the storage engine",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "94": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Old consumer",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "New producer",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Mixed versions",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "New producer",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Change the message safely",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "95": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Primary",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Replica lag",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Stale wallet",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Replica lag",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Replicas disagree",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "96": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Tenant keys",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Shard map",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Hotspot",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Shard map",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Split the giant database",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "97": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Two doctors",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Same snapshot",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Invariant at risk",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Same snapshot",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Two doctors on call",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "98": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Worker A",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Lease",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Pause",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Lease",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "When time lies",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "99": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Three replicas",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Election terms",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Partition",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Election terms",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Agree on what happened",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "100": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Event files",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Shuffle",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Daily totals",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Shuffle",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Process a billion records",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "101": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Events",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Late delivery",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Window state",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Late delivery",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Events arrive late",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "102": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Catalog",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Three projections",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Drift",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Three projections",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Make derived data trustworthy",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "103": {
+    "nodes": [
+      "Business",
+      "System",
+      "Evidence"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Risk model",
+          "Current design",
+          "Initial condition"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Sensitive data",
+          "Design pressure",
+          "Evaluate constraints"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Unequal errors",
+          "Failure or change",
+          "Failure injected"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Sensitive data",
+          "Compare candidates",
+          "Compare evidence"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Data has consequences",
+    "outcome": "Compare alternatives under the stated constraints."
+  },
+  "104": {
+    "nodes": [
+      "Input",
+      "Function",
+      "Result"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Request",
+          "Not processed",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Constraints",
+          "Evaluate",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Edge case",
+          "Validate",
+          "At risk"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Cases",
+          "Run tests",
+          "Check result"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Measure dependencies",
+    "outcome": "Your implementation must satisfy the stated input contract."
+  },
+  "105": {
+    "nodes": [
+      "Input",
+      "Function",
+      "Result"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Request",
+          "Not processed",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Constraints",
+          "Evaluate",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Edge case",
+          "Validate",
+          "At risk"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Cases",
+          "Run tests",
+          "Check result"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Find the dependency loop",
+    "outcome": "Your implementation must satisfy the stated input contract."
+  },
+  "106": {
+    "nodes": [
+      "Input",
+      "Function",
+      "Result"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Request",
+          "Not processed",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Constraints",
+          "Evaluate",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Edge case",
+          "Validate",
+          "At risk"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Cases",
+          "Run tests",
+          "Check result"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "One pricing boundary",
+    "outcome": "Your implementation must satisfy the stated input contract."
+  },
+  "107": {
+    "nodes": [
+      "Input",
+      "Function",
+      "Result"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Request",
+          "Not processed",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Constraints",
+          "Evaluate",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Edge case",
+          "Validate",
+          "At risk"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Cases",
+          "Run tests",
+          "Check result"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Pass data through filters",
+    "outcome": "Your implementation must satisfy the stated input contract."
+  },
+  "108": {
+    "nodes": [
+      "Input",
+      "Function",
+      "Result"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Request",
+          "Not processed",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Constraints",
+          "Evaluate",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Edge case",
+          "Validate",
+          "At risk"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Cases",
+          "Run tests",
+          "Check result"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Read mixed event versions",
+    "outcome": "Your implementation must satisfy the stated input contract."
+  },
+  "109": {
+    "nodes": [
+      "Input",
+      "Function",
+      "Result"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Request",
+          "Not processed",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Constraints",
+          "Evaluate",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Edge case",
+          "Validate",
+          "At risk"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Cases",
+          "Run tests",
+          "Check result"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Route a shard key",
+    "outcome": "Your implementation must satisfy the stated input contract."
+  },
+  "110": {
+    "nodes": [
+      "Input",
+      "Function",
+      "Result"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Request",
+          "Not processed",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Constraints",
+          "Evaluate",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Edge case",
+          "Validate",
+          "At risk"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Cases",
+          "Run tests",
+          "Check result"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Read a compacting log",
+    "outcome": "Your implementation must satisfy the stated input contract."
+  },
+  "111": {
+    "nodes": [
+      "Input",
+      "Function",
+      "Result"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Request",
+          "Not processed",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Constraints",
+          "Evaluate",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Edge case",
+          "Validate",
+          "At risk"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Cases",
+          "Run tests",
+          "Check result"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Order logical events",
+    "outcome": "Your implementation must satisfy the stated input contract."
+  },
+  "112": {
+    "nodes": [
+      "Input",
+      "Function",
+      "Result"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Request",
+          "Not processed",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Constraints",
+          "Evaluate",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Edge case",
+          "Validate",
+          "At risk"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Cases",
+          "Run tests",
+          "Check result"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Reject write skew",
+    "outcome": "Your implementation must satisfy the stated input contract."
+  },
+  "113": {
+    "nodes": [
+      "Input",
+      "Function",
+      "Result"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Request",
+          "Not processed",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Constraints",
+          "Evaluate",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Edge case",
+          "Validate",
+          "At risk"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Cases",
+          "Run tests",
+          "Check result"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Reduce a batch",
+    "outcome": "Your implementation must satisfy the stated input contract."
+  },
+  "114": {
+    "nodes": [
+      "Input",
+      "Function",
+      "Result"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Request",
+          "Not processed",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Constraints",
+          "Evaluate",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Edge case",
+          "Validate",
+          "At risk"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Cases",
+          "Run tests",
+          "Check result"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Window late events",
+    "outcome": "Your implementation must satisfy the stated input contract."
+  },
+  "115": {
+    "nodes": [
+      "Input",
+      "Function",
+      "Result"
+    ],
+    "frames": [
+      {
+        "event": 1,
+        "values": [
+          "Request",
+          "Not processed",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 2,
+        "values": [
+          "Constraints",
+          "Evaluate",
+          "Pending"
+        ],
+        "tone": "steady"
+      },
+      {
+        "event": 3,
+        "values": [
+          "Edge case",
+          "Validate",
+          "At risk"
+        ],
+        "tone": "fault"
+      },
+      {
+        "event": 4,
+        "values": [
+          "Cases",
+          "Run tests",
+          "Check result"
+        ],
+        "tone": "steady"
+      }
+    ],
+    "context": "Reconcile two views",
+    "outcome": "Your implementation must satisfy the stated input contract."
+  }
+}
