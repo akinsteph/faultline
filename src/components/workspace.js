@@ -458,7 +458,7 @@ export function render() {
     ][stage](m, r) +
     "</div><footer>Faultline lab · Simulated systems and fake money · " +
     esc(langNames[state.language]) +
-    "</footer>";
+    ' · <a href="./licenses.txt" target="_blank" rel="noopener noreferrer">Licenses</a></footer>';
   bind(m, r, stage);
   if (stage < 2) mountSimulation(m, r, stage);
 }

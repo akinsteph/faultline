@@ -31,3 +31,9 @@ Follow DESIGN.md. Prioritize accessible reading and keyboard controls. The fault
 ## Review
 
 Do not merge unreviewed changes that alter core scoring, test execution, source mappings or the contribution policy. Report vulnerabilities privately using SECURITY.md. Keep discussion technical, welcoming and respectful.
+
+## Copyright and licensing
+
+You retain ownership of your original contributions. Submitting a contribution does not assign your copyright to Faultline or its maintainers. By submitting material for inclusion, you confirm that you have the right to license it under the applicable repository license, including permission from an employer or other copyright holder where required. Original contributions are offered under the repository's MIT license. Third-party materials retain their own notices and terms; identify their source and license before submitting them.
+
+The existing MIT license permits commercial reuse and redistribution. A contribution does not grant the maintainers an exclusive license, ownership of unrelated work, or rights beyond the applicable license. A different license for material owned by others would require their permission.

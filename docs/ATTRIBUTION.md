@@ -18,3 +18,5 @@ Third-party software:
 - Public Sans: SIL Open Font License. Embedded font asset in src/font.css; see FONT-LICENSE.txt.
 
 The MIT license applies to original Faultline code and learning materials. Third-party components retain their own licenses. Contributors must only submit original or appropriately licensed work.
+
+The production site distributes the full Faultline MIT, Three.js MIT and Public Sans OFL license texts in `public/licenses.txt` (served as `/licenses.txt`). Keep this file synchronized with the upstream runtime and font notices when updating bundled components.
