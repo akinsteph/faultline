@@ -36,6 +36,7 @@ import {
 import { systemLab, mountSimulation, disposeSimulation } from "./simulation.js";
 import { bench, benchOutput, experiments, benchValues } from "./experiments.js";
 import { sampleFor } from "../data/samples/index.js";
+import { walkthroughFor } from "../data/samples/walkthrough.js";
 export const openedChapters = new Set([missions[state.current].act]);
 let filter = "",
   modalReturn = null;
@@ -311,15 +312,16 @@ function sampleButton(m) {
 
 function openSample(m) {
   if (running) return notify("Wait for the test run.");
-  const sample = sampleFor(m.id, state.language);
+  const selectedLanguage = state.language;
+  const sample = sampleFor(m.id, selectedLanguage);
   if (!sample) return;
-  const language = langNames[state.language];
+  const language = langNames[selectedLanguage];
   const filename = "sample-" + fileName(m);
   showModal(
     "<h2>Sample answer · " +
       esc(language) +
       "</h2>" +
-      '<p class="muted">One way to solve Mission ' +
+      '<p class="muted">Mission ' +
       esc(m.id) +
       ": " +
       esc(m.title) +
@@ -327,19 +329,74 @@ function openSample(m) {
       '<div class="rule"><h3>Why this works</h3><p>' +
       esc(sample.explanation) +
       "</p></div>" +
-      '<pre class="sample-code" tabindex="0" aria-label="' +
+      '<div class="sample-toolbar"><div class="sample-modes" role="group" aria-label="Sample view">' +
+      '<button id="sampleExplainMode" class="small primary" aria-pressed="true" aria-controls="sampleWalkthrough">Line by line</button>' +
+      '<button id="sampleCodeMode" class="small" aria-pressed="false" aria-controls="sampleCodeOnly">Code only</button></div>' +
+      '<div class="sample-actions"><button id="copySample" class="small quiet">Copy code</button>' +
+      '<button id="downloadSample" class="small quiet">Download</button>' +
+      '<button id="closeModal" class="small">Close</button></div></div>' +
+      '<div id="sampleWalkthrough" class="sample-walkthrough" tabindex="0" aria-label="Line-by-line explanation" aria-busy="true"><p role="status" class="muted">Loading line-by-line explanation…</p></div>' +
+      '<pre id="sampleCodeOnly" class="sample-code hidden" tabindex="0" aria-label="' +
       esc(language) +
       ' sample code">' +
       esc(sample.code) +
       "</pre>" +
-      '<p class="muted">This solves the exercise model, not a production system. Copy it into your editor to test or compare it with your approach. You still need to explain your design.</p>' +
-      '<div class="actionrow"><button id="copySample" class="primary">Copy sample code</button>' +
-      '<button id="downloadSample">Download sample</button>' +
-      '<button id="closeModal" class="quiet push">Close</button></div>',
+      '<p class="muted sample-footer">This solves the exercise model, not a production system. Copy or download the code to test it. You still need to explain your design.</p>',
   );
-  $("modal").querySelector(".modal").classList.add("sample-modal");
+  const modal = $("modal").querySelector(".modal");
+  modal.classList.add("sample-modal");
+  const walkthrough = $("sampleWalkthrough");
+  const codeOnly = $("sampleCodeOnly");
+  const explainButton = $("sampleExplainMode");
+  const codeButton = $("sampleCodeMode");
+  function setMode(explain) {
+    walkthrough.classList.toggle("hidden", !explain);
+    codeOnly.classList.toggle("hidden", explain);
+    explainButton.classList.toggle("primary", explain);
+    codeButton.classList.toggle("primary", !explain);
+    explainButton.setAttribute("aria-pressed", String(explain));
+    codeButton.setAttribute("aria-pressed", String(!explain));
+  }
+  explainButton.onclick = () => setMode(true);
+  codeButton.onclick = () => setMode(false);
   $("copySample").onclick = () => copy(sample.code);
   $("downloadSample").onclick = () => download(filename, sample.code);
+  walkthroughFor(m.id, selectedLanguage)
+    .then((lines) => {
+      if (!walkthrough.isConnected) return;
+      if (!lines?.length) throw new Error("No walkthrough.");
+      walkthrough.innerHTML =
+        '<div class="sample-walkthrough-head"><span>Code</span><span>Why this line is needed</span></div>' +
+        '<ol class="sample-line-list">' +
+        lines
+          .map(
+            ({ line, source, note }) =>
+              '<li class="sample-line" value="' +
+              esc(line) +
+              '">' +
+              '<div class="sample-line-code"><span class="sample-line-number" aria-label="Line ' +
+              esc(line) +
+              '">' +
+              esc(line) +
+              "</span>" +
+              "<code>" +
+              esc(source) +
+              "</code></div><p>" +
+              esc(note) +
+              "</p></li>",
+          )
+          .join("") +
+        "</ol>";
+    })
+    .catch(() => {
+      if (walkthrough.isConnected)
+        walkthrough.innerHTML =
+          '<p class="muted" role="status">The explanation could not load. Close and reopen to try again, or select Code only.</p>';
+    })
+    .finally(() => {
+      if (walkthrough.isConnected)
+        walkthrough.setAttribute("aria-busy", "false");
+    });
 }
 
 function editor(m, r, phase) {
@@ -552,9 +609,12 @@ export function initWorkspace() {
           'button:not(:disabled),input:not(:disabled),a[href],textarea,select,[tabindex="0"]',
         ),
       );
-      if (!list.length) return;
-      const first = list[0],
-        last = list[list.length - 1];
+      const visible = list.filter(
+        (element) => element.getClientRects().length > 0,
+      );
+      if (!visible.length) return;
+      const first = visible[0],
+        last = visible[visible.length - 1];
       if (
         e.shiftKey &&
         (document.activeElement === first ||

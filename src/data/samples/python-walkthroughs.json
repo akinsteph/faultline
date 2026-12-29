@@ -1,0 +1,1907 @@
+{
+  "01": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    accepted = min(data[\"stock\"], data[\"requests\"])",
+      "note": "Choose the smaller of stock and requests. Accepting more would oversell the stock; accepting more requests than arrive is impossible."
+    },
+    {
+      "line": 3,
+      "source": "    return {\"accepted\": accepted, \"rejected\": data[\"requests\"] - accepted, \"remaining\": data[\"stock\"] - accepted}",
+      "note": "Return the accepted count, rejected count and remaining stock together. These three values account for every request and ticket."
+    }
+  ],
+  "02": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    balance = data[\"balance\"]",
+      "note": "Start with the original account balance."
+    },
+    {
+      "line": 3,
+      "source": "    approved = []",
+      "note": "Start an empty list for approval decisions, in request order."
+    },
+    {
+      "line": 4,
+      "source": "    for amount in data[\"withdrawals\"]:",
+      "note": "Process each withdrawal sequentially so the next request sees the updated balance."
+    },
+    {
+      "line": 5,
+      "source": "        enough = amount <= balance",
+      "note": "Check whether the current balance covers the withdrawal; store the yes/no result."
+    },
+    {
+      "line": 6,
+      "source": "        if enough:",
+      "note": "Enter the debit path only when enough money exists."
+    },
+    {
+      "line": 7,
+      "source": "            balance -= amount",
+      "note": "Subtract the amount only for an approved withdrawal; declined requests leave money intact."
+    },
+    {
+      "line": 8,
+      "source": "        approved.append(enough)",
+      "note": "Append the approval decision, including false for a rejected withdrawal."
+    },
+    {
+      "line": 9,
+      "source": "    return {\"balance\": balance, \"approved\": approved}",
+      "note": "Return the final balance and all decisions so the caller can verify the invariant."
+    }
+  ],
+  "03": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    a, b, amount = data[\"a\"], data[\"b\"], data[\"amount\"]",
+      "note": "Extract the two balances and requested amount from the input."
+    },
+    {
+      "line": 3,
+      "source": "    committed = not data[\"fail\"] and a >= amount",
+      "note": "Commit only when the failure flag is false and the sender has enough funds."
+    },
+    {
+      "line": 4,
+      "source": "    if committed:",
+      "note": "Guard both balance changes with the same commit decision, modelling an atomic transaction."
+    },
+    {
+      "line": 5,
+      "source": "        a -= amount",
+      "note": "Debit the sender by the transfer amount."
+    },
+    {
+      "line": 6,
+      "source": "        b += amount",
+      "note": "Credit the receiver by the same amount, preserving the total money."
+    },
+    {
+      "line": 7,
+      "source": "    return {\"a\": a, \"b\": b, \"committed\": committed}",
+      "note": "Return both balances and the commit flag; a rejected transfer returns the original balances."
+    }
+  ],
+  "04": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    initial = data[\"initial\"]",
+      "note": "Read the initial snapshot from the input."
+    },
+    {
+      "line": 3,
+      "source": "    return [initial] + [initial if data[\"mode\"] == \"repeatable_read\" else value for value in data[\"commits\"]]",
+      "note": "Return the first read followed by one read per commit. Repeatable read always uses the original snapshot; read committed sees the latest commit."
+    }
+  ],
+  "05": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    owners, results = {}, []",
+      "note": "Initialize the owner map and result list together."
+    },
+    {
+      "line": 3,
+      "source": "    for op in data[\"operations\"]:",
+      "note": "Process lock and unlock operations in the given order."
+    },
+    {
+      "line": 4,
+      "source": "        worker, resource = op[\"worker\"], op[\"resource\"]",
+      "note": "Extract the worker and resource IDs. The action remains available in the operation."
+    },
+    {
+      "line": 5,
+      "source": "        if op[\"action\"] == \"lock\":",
+      "note": "Check whether this is a lock request."
+    },
+    {
+      "line": 6,
+      "source": "            if resource not in owners or owners[resource] == worker:",
+      "note": "A worker can acquire a free resource or reacquire its own lock; a different holder must block it."
+    },
+    {
+      "line": 7,
+      "source": "                owners[resource] = worker",
+      "note": "Record this worker as the current owner."
+    },
+    {
+      "line": 8,
+      "source": "                results.append(\"acquired\")",
+      "note": "Record a successful acquisition."
+    },
+    {
+      "line": 9,
+      "source": "            else:",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 10,
+      "source": "                results.append(\"blocked\")",
+      "note": "Record blocked for a lock held by a different worker."
+    },
+    {
+      "line": 11,
+      "source": "        elif owners.get(resource) == worker:",
+      "note": "For unlock requests, check that the requesting worker actually owns the lock."
+    },
+    {
+      "line": 12,
+      "source": "            del owners[resource]",
+      "note": "Remove the ownership entry, freeing the resource."
+    },
+    {
+      "line": 13,
+      "source": "            results.append(\"released\")",
+      "note": "Record a successful release."
+    },
+    {
+      "line": 14,
+      "source": "        else:",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 15,
+      "source": "            results.append(\"not_owner\")",
+      "note": "Reject an unlock by anyone other than the owner."
+    },
+    {
+      "line": 16,
+      "source": "    return results",
+      "note": "Return decisions in the original operation order."
+    }
+  ],
+  "06": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    value, version = data[\"value\"], data[\"version\"]",
+      "note": "Load the original value and version from the input."
+    },
+    {
+      "line": 3,
+      "source": "    results = []",
+      "note": "Start an empty list of success/failure results."
+    },
+    {
+      "line": 4,
+      "source": "    for edit in data[\"edits\"]:",
+      "note": "Process each attempted edit in order."
+    },
+    {
+      "line": 5,
+      "source": "        matches = edit[\"expected\"] == version",
+      "note": "Compare the caller's expected version against the current version to detect stale edits."
+    },
+    {
+      "line": 6,
+      "source": "        if matches:",
+      "note": "Change state only if the versions match."
+    },
+    {
+      "line": 7,
+      "source": "            value = edit[\"value\"]",
+      "note": "Replace the value with the accepted edit."
+    },
+    {
+      "line": 8,
+      "source": "            version += 1",
+      "note": "Increment the version so another caller using the old version cannot overwrite this edit."
+    },
+    {
+      "line": 9,
+      "source": "        results.append(matches)",
+      "note": "Record whether the edit was accepted, even when it was rejected."
+    },
+    {
+      "line": 10,
+      "source": "    return {\"value\": value, \"version\": version, \"results\": results}",
+      "note": "Return the final value, version and ordered decisions."
+    }
+  ],
+  "07": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    balance = data[\"balance\"]",
+      "note": "Load the starting balance."
+    },
+    {
+      "line": 3,
+      "source": "    seen, results = set(), []",
+      "note": "Initialize the seen-ID set and results together."
+    },
+    {
+      "line": 4,
+      "source": "    for debit in data[\"debits\"]:",
+      "note": "Process each debit in arrival order."
+    },
+    {
+      "line": 5,
+      "source": "        id, amount = debit[\"id\"], debit[\"amount\"]",
+      "note": "Extract the debit ID and amount."
+    },
+    {
+      "line": 6,
+      "source": "        if id in seen:",
+      "note": "Check whether this ID has already been seen, even if it was declined last time."
+    },
+    {
+      "line": 7,
+      "source": "            results.append(\"duplicate\")",
+      "note": "Record duplicate rather than applying another debit."
+    },
+    {
+      "line": 8,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 9,
+      "source": "        seen.add(id)",
+      "note": "Mark every first request as seen before checking funds, so a declined ID cannot be retried as a new debit."
+    },
+    {
+      "line": 10,
+      "source": "        if 0 < amount <= balance:",
+      "note": "Require both a positive amount and enough money; zero or negative amounts must not create money."
+    },
+    {
+      "line": 11,
+      "source": "            balance -= amount",
+      "note": "Subtract the accepted amount from the current balance."
+    },
+    {
+      "line": 12,
+      "source": "            results.append(\"approved\")",
+      "note": "Record approved for this request."
+    },
+    {
+      "line": 13,
+      "source": "        else:",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 14,
+      "source": "            results.append(\"declined\")",
+      "note": "Record declined; the balance stays unchanged."
+    },
+    {
+      "line": 15,
+      "source": "    return {\"balance\": balance, \"results\": results}",
+      "note": "Return the remaining money and the result for every input debit."
+    }
+  ],
+  "08": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    index = {row[\"id\"]: row[\"status\"] for row in data[\"rows\"]}",
+      "note": "Build an index from each unique row ID to its status. This lets later reads look up a key without scanning all rows."
+    },
+    {
+      "line": 3,
+      "source": "    return [index.get(id) for id in data[\"ids\"]]",
+      "note": "Return one value for each requested ID, in order; missing entries become null."
+    }
+  ],
+  "09": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    cache, values, hits = {}, [], 0",
+      "note": "Initialize the cache, output list and hit counter together."
+    },
+    {
+      "line": 3,
+      "source": "    for read in data[\"reads\"]:",
+      "note": "Process reads in time order."
+    },
+    {
+      "line": 4,
+      "source": "        key, time = read[\"key\"], read[\"time\"]",
+      "note": "Read the key and time (and database value where unpacked)."
+    },
+    {
+      "line": 5,
+      "source": "        if key in cache and time < cache[key][1]:",
+      "note": "A hit needs an existing entry AND a read time strictly before expiry; equality is already expired."
+    },
+    {
+      "line": 6,
+      "source": "            hits += 1",
+      "note": "Increase the hit count for the valid cached entry."
+    },
+    {
+      "line": 7,
+      "source": "            values.append(cache[key][0])",
+      "note": "Append the cached value, not the database value, because the entry is still valid."
+    },
+    {
+      "line": 8,
+      "source": "        else:",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 9,
+      "source": "            cache[key] = (read[\"db\"], time + data[\"ttl\"])",
+      "note": "On a miss, save the database value with a fresh expiry of this time plus TTL. This also refreshes expired entries."
+    },
+    {
+      "line": 10,
+      "source": "            values.append(read[\"db\"])",
+      "note": "Append the database value for the miss."
+    },
+    {
+      "line": 11,
+      "source": "    return {\"values\": values, \"hits\": hits}",
+      "note": "Return all observed values and the count of hits."
+    }
+  ],
+  "10": [
+    {
+      "line": 1,
+      "source": "from collections import OrderedDict",
+      "note": "Imports an ordered dictionary so the cache can track which keys were used most recently."
+    },
+    {
+      "line": 3,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 4,
+      "source": "    cache, hits = OrderedDict(), 0",
+      "note": "Initialize the ordered dictionary and hit counter together."
+    },
+    {
+      "line": 5,
+      "source": "    for key in data[\"reads\"]:",
+      "note": "Process every requested key in order."
+    },
+    {
+      "line": 6,
+      "source": "        if key in cache:",
+      "note": "Check if the key is already in the cache."
+    },
+    {
+      "line": 7,
+      "source": "            hits += 1",
+      "note": "Increase hits only for a key present before this read."
+    },
+    {
+      "line": 8,
+      "source": "            cache.move_to_end(key)",
+      "note": "On a hit, move the existing key to the newest position without creating a duplicate."
+    },
+    {
+      "line": 9,
+      "source": "        else:",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 10,
+      "source": "            cache[key] = True",
+      "note": "Insert the key at the end, making it most recently used."
+    },
+    {
+      "line": 11,
+      "source": "        if len(cache) > data[\"capacity\"]:",
+      "note": "Check whether the cache now exceeds capacity."
+    },
+    {
+      "line": 12,
+      "source": "            cache.popitem(last=False)",
+      "note": "Remove the oldest entry. last=False selects the first rather than the last item."
+    },
+    {
+      "line": 13,
+      "source": "    return {\"hits\": hits, \"cache\": list(cache)}",
+      "note": "Return hits and the final cache keys in least-to-most-recent order."
+    }
+  ],
+  "11": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    last, value, accepted = data[\"last\"], None, []",
+      "note": "Initialize the last token, empty value and decision list together."
+    },
+    {
+      "line": 3,
+      "source": "    for write in data[\"writes\"]:",
+      "note": "Process writes in arrival order, which may differ from token order."
+    },
+    {
+      "line": 4,
+      "source": "        fresh = write[\"token\"] > last",
+      "note": "A write is fresh only if its fencing token is strictly greater than the last accepted token. Equal and old tokens are rejected."
+    },
+    {
+      "line": 5,
+      "source": "        if fresh:",
+      "note": "Only a fresh write can change stored state."
+    },
+    {
+      "line": 6,
+      "source": "            last, value = write[\"token\"], write[\"value\"]",
+      "note": "Update both token and value together after acceptance."
+    },
+    {
+      "line": 7,
+      "source": "        accepted.append(fresh)",
+      "note": "Record the boolean decision for this write."
+    },
+    {
+      "line": 8,
+      "source": "    return {\"last\": last, \"value\": value, \"accepted\": accepted}",
+      "note": "Return the last token, last accepted value and all decisions to show stale writes did not overwrite state."
+    }
+  ],
+  "12": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    primary, replica = data[\"primary\"], data[\"replica\"]",
+      "note": "Load both server records so their versions and values can be compared."
+    },
+    {
+      "line": 3,
+      "source": "    return [replica[\"value\"] if mode == \"session\" and replica[\"version\"] >= data[\"minVersion\"] else primary[\"value\"] for mode in data[\"reads\"]]",
+      "note": "Produce one value per read: use the replica for session reads only when it meets the version threshold, otherwise use the primary."
+    }
+  ],
+  "13": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    processed = rejected = remaining = 0",
+      "note": "Initialize all three counters at zero, modelling an empty service."
+    },
+    {
+      "line": 3,
+      "source": "    for arrivals in data[\"ticks\"]:",
+      "note": "Process each tick's arrivals; the queue carries over between ticks."
+    },
+    {
+      "line": 4,
+      "source": "        admitted = min(arrivals, data[\"capacity\"] - remaining)",
+      "note": "Admit only the smaller of new arrivals and remaining queue capacity."
+    },
+    {
+      "line": 5,
+      "source": "        rejected += arrivals - admitted",
+      "note": "Count arrivals that could not fit as rejected, enforcing the capacity limit."
+    },
+    {
+      "line": 6,
+      "source": "        remaining += admitted",
+      "note": "Add the admitted jobs to the queue."
+    },
+    {
+      "line": 7,
+      "source": "        finished = min(remaining, data[\"workers\"])",
+      "note": "Workers finish no more than the queued jobs or available worker capacity."
+    },
+    {
+      "line": 8,
+      "source": "        remaining -= finished",
+      "note": "Remove the finished jobs from the queue to free space for the next tick."
+    },
+    {
+      "line": 9,
+      "source": "        processed += finished",
+      "note": "Increase the completed-job total by the finished count."
+    },
+    {
+      "line": 10,
+      "source": "    return {\"processed\": processed, \"rejected\": rejected, \"remaining\": remaining}",
+      "note": "Return processed, rejected and still-queued jobs. These totals account for all arrivals."
+    }
+  ],
+  "14": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    committed, outcomes = set(), []",
+      "note": "Initialize the committed-ID set and output list."
+    },
+    {
+      "line": 3,
+      "source": "    for job in data[\"deliveries\"]:",
+      "note": "Process deliveries in arrival order, including retries."
+    },
+    {
+      "line": 4,
+      "source": "        id = job[\"id\"]",
+      "note": "Extract this delivery's ID to check for duplicates."
+    },
+    {
+      "line": 5,
+      "source": "        if id in committed:",
+      "note": "Check whether this ID already committed."
+    },
+    {
+      "line": 6,
+      "source": "            outcomes.append(\"duplicate_ack\")",
+      "note": "Record duplicate_ack; the retry causes no new side effect."
+    },
+    {
+      "line": 7,
+      "source": "        elif job[\"crashBeforeCommit\"]:",
+      "note": "Check for a crash before commit."
+    },
+    {
+      "line": 8,
+      "source": "            outcomes.append(\"retry\")",
+      "note": "Record retry because no effect was committed."
+    },
+    {
+      "line": 9,
+      "source": "        else:",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 10,
+      "source": "            committed.add(id)",
+      "note": "Record the ID as committed before considering acknowledgement. This models the durable effect."
+    },
+    {
+      "line": 11,
+      "source": "            outcomes.append(\"committed_unacked\" if job[\"crashBeforeAck\"] else \"committed_ack\")",
+      "note": "Record whether the commit was acknowledged or the worker crashed after commit but before ACK. Either way the effect exists."
+    },
+    {
+      "line": 12,
+      "source": "    return {\"effects\": len(committed), \"outcomes\": outcomes}",
+      "note": "Return the distinct committed-effect count and the ordered outcomes."
+    }
+  ],
+  "15": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    attempts, status, delays = 0, \"pending\", []",
+      "note": "Initialize attempts, pending status and delay list together."
+    },
+    {
+      "line": 3,
+      "source": "    for outcome in data[\"outcomes\"][:data[\"maxAttempts\"]]:",
+      "note": "Process no more outcomes than the attempt budget permits."
+    },
+    {
+      "line": 4,
+      "source": "        attempts += 1",
+      "note": "Count the current attempt before deciding whether to retry."
+    },
+    {
+      "line": 5,
+      "source": "        if outcome != \"transient\":",
+      "note": "Check for a non-transient result. Success and permanent errors must stop retrying."
+    },
+    {
+      "line": 6,
+      "source": "            status = outcome",
+      "note": "Preserve the terminal outcome as the final status."
+    },
+    {
+      "line": 7,
+      "source": "            break",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 8,
+      "source": "        if attempts == data[\"maxAttempts\"]:",
+      "note": "If the current transient failure used the last permitted attempt, do not schedule another one."
+    },
+    {
+      "line": 9,
+      "source": "            status = \"dead_letter\"",
+      "note": "Set dead_letter to represent exhausted retry budget."
+    },
+    {
+      "line": 10,
+      "source": "            break",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 11,
+      "source": "        delays.append(min(data[\"cap\"], data[\"base\"] * 2 ** (attempts - 1)))",
+      "note": "Calculate the exponential delay (base times 2 to the power of attempts minus one), capped at the configured maximum; record it for the next retry."
+    },
+    {
+      "line": 12,
+      "source": "    return {\"status\": status, \"attempts\": attempts, \"delays\": delays}",
+      "note": "Return the final status, attempts made and scheduled delays."
+    }
+  ],
+  "16": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    pending = {order[\"id\"]: True for order in data[\"orders\"] if order[\"commit\"]}",
+      "note": "Build an ordered dictionary of pending IDs for committed orders; use keys to avoid duplicate rows."
+    },
+    {
+      "line": 3,
+      "source": "    published = []",
+      "note": "Start an ordered list of published events. Duplicates are allowed here because a publish can succeed before its mark fails."
+    },
+    {
+      "line": 4,
+      "source": "    for attempt in data[\"attempts\"]:",
+      "note": "Process publisher attempts in order."
+    },
+    {
+      "line": 5,
+      "source": "        id = attempt[\"id\"]",
+      "note": "Read the ID of the attempted publish."
+    },
+    {
+      "line": 6,
+      "source": "        if id not in pending or not attempt[\"publish\"]:",
+      "note": "Ignore attempts for an ID that is not pending, or attempts where publish fails. The row stays pending if not successfully published."
+    },
+    {
+      "line": 7,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 8,
+      "source": "        published.append(id)",
+      "note": "Record the successfully published ID, including a possible repeated publish."
+    },
+    {
+      "line": 9,
+      "source": "        if attempt[\"mark\"]:",
+      "note": "Check that the successful publish can be marked sent."
+    },
+    {
+      "line": 10,
+      "source": "            del pending[id]",
+      "note": "Delete the row from the pending set after it is marked."
+    },
+    {
+      "line": 11,
+      "source": "    return {\"published\": published, \"pending\": list(pending)}",
+      "note": "Return the publish history and remaining unsent IDs in original order."
+    }
+  ],
+  "17": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    lanes = [[] for _ in range(data[\"partitions\"])]",
+      "note": "Create a distinct empty list for each partition so adding events to one cannot change another."
+    },
+    {
+      "line": 3,
+      "source": "    for event in data[\"events\"]:",
+      "note": "Process every event in arrival order."
+    },
+    {
+      "line": 4,
+      "source": "        lanes[event[\"key\"] % len(lanes)].append(event[\"value\"])",
+      "note": "Python's modulo with a positive lane count already gives a nonnegative index. Append the event value directly to that lane."
+    },
+    {
+      "line": 5,
+      "source": "    return lanes",
+      "note": "Return every lane, including empty ones."
+    }
+  ],
+  "18": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    amounts, results, charges = {}, [], 0",
+      "note": "Initialize the key map, result list and charge counter together."
+    },
+    {
+      "line": 3,
+      "source": "    for request in data[\"requests\"]:",
+      "note": "Process requests in arrival order."
+    },
+    {
+      "line": 4,
+      "source": "        key, amount = request[\"key\"], request[\"amount\"]",
+      "note": "Extract the key and amount from the request."
+    },
+    {
+      "line": 5,
+      "source": "        if key in amounts:",
+      "note": "Check whether the key has already been used. A retry must not charge money again."
+    },
+    {
+      "line": 6,
+      "source": "            results.append(\"replayed\" if amounts[key] == amount else \"conflict\")",
+      "note": "Record replayed when the original amount matches, or conflict when the same key asks for a different amount."
+    },
+    {
+      "line": 7,
+      "source": "        else:",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 8,
+      "source": "            amounts[key] = amount",
+      "note": "Store the first amount so later requests can be compared."
+    },
+    {
+      "line": 9,
+      "source": "            charges += amount",
+      "note": "Add the amount only for a new key. This prevents duplicate charges."
+    },
+    {
+      "line": 10,
+      "source": "            results.append(\"created\")",
+      "note": "Record created to distinguish a new purchase from a replay."
+    },
+    {
+      "line": 11,
+      "source": "    return {\"charges\": charges, \"results\": results}",
+      "note": "Return the total amount actually charged and the decision for each request."
+    }
+  ],
+  "19": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    accepted, rejected = [], []",
+      "note": "Initialize acceptance and rejection lists together."
+    },
+    {
+      "line": 3,
+      "source": "    for journal in data[\"journals\"]:",
+      "note": "Process every journal independently."
+    },
+    {
+      "line": 4,
+      "source": "        postings = journal[\"postings\"]",
+      "note": "Load the journal's postings."
+    },
+    {
+      "line": 5,
+      "source": "        valid, balance = len(postings) >= 2, 0",
+      "note": "Set the validity flag based on minimum posting count and start the sum at zero."
+    },
+    {
+      "line": 6,
+      "source": "        for p in postings:",
+      "note": "Inspect each posting in the journal."
+    },
+    {
+      "line": 7,
+      "source": "            side, amount = p[\"side\"], p[\"amount\"]",
+      "note": "Extract posting side and amount."
+    },
+    {
+      "line": 8,
+      "source": "            if type(amount) is not int or amount <= 0 or side not in (\"debit\", \"credit\"):",
+      "note": "Reject non-integers, nonpositive amounts and unrecognized sides."
+    },
+    {
+      "line": 9,
+      "source": "                valid = False",
+      "note": "Mark the entire journal invalid, rather than accepting a partial journal."
+    },
+    {
+      "line": 10,
+      "source": "                break",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 11,
+      "source": "            balance += amount if side == \"debit\" else -amount",
+      "note": "Add debit amounts and subtract credits; a balanced journal has a net of zero."
+    },
+    {
+      "line": 12,
+      "source": "        (accepted if valid and balance == 0 else rejected).append(journal[\"id\"])",
+      "note": "Accept only valid journals whose net is zero; append the ID to the appropriate list."
+    },
+    {
+      "line": 13,
+      "source": "    return {\"accepted\": accepted, \"rejected\": rejected}",
+      "note": "Return both lists of journal IDs."
+    }
+  ],
+  "20": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    payments = {}",
+      "note": "Create a map from payment ID to its current status."
+    },
+    {
+      "line": 3,
+      "source": "    for event in data[\"events\"]:",
+      "note": "Process each payment event in order."
+    },
+    {
+      "line": 4,
+      "source": "        id, kind = event[\"id\"], event[\"kind\"]",
+      "note": "Extract the event ID and kind."
+    },
+    {
+      "line": 5,
+      "source": "        if kind == \"submit\" and id not in payments:",
+      "note": "Check for a first submit, meaning the payment does not exist yet."
+    },
+    {
+      "line": 6,
+      "source": "            payments[id] = \"pending\"",
+      "note": "Initialize that payment to pending."
+    },
+    {
+      "line": 7,
+      "source": "        if payments.get(id) == \"pending\":",
+      "note": "Only pending payments can transition to a terminal state. Unknown IDs and already-settled payments cannot change."
+    },
+    {
+      "line": 8,
+      "source": "            if kind == \"success\":",
+      "note": "Check whether this pending payment received a success event."
+    },
+    {
+      "line": 9,
+      "source": "                payments[id] = \"succeeded\"",
+      "note": "Store succeeded as the terminal result."
+    },
+    {
+      "line": 10,
+      "source": "            elif kind == \"failure\":",
+      "note": "Check whether this pending payment received a failure event."
+    },
+    {
+      "line": 11,
+      "source": "                payments[id] = \"failed\"",
+      "note": "Store failed as the terminal result. Timeouts leave the pending status alone."
+    },
+    {
+      "line": 12,
+      "source": "    return payments",
+      "note": "Return an object mapping every known payment ID to its final status."
+    }
+  ],
+  "21": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    seen, latest = set(), {}",
+      "note": "Initialize the event-ID set and latest-payment map together."
+    },
+    {
+      "line": 3,
+      "source": "    for event in data[\"events\"]:",
+      "note": "Process events in delivery order, which may differ from version order."
+    },
+    {
+      "line": 4,
+      "source": "        if event[\"event\"] in seen:",
+      "note": "Check for a repeated event ID and skip it rather than applying it twice."
+    },
+    {
+      "line": 5,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 6,
+      "source": "        seen.add(event[\"event\"])",
+      "note": "Mark the event ID as seen, even when its version turns out to be stale."
+    },
+    {
+      "line": 7,
+      "source": "        id = event[\"payment\"]",
+      "note": "Extract the payment ID from the event."
+    },
+    {
+      "line": 8,
+      "source": "        if id not in latest or event[\"version\"] > latest[id][\"version\"]:",
+      "note": "Accept the event only for a new payment or a strictly higher version."
+    },
+    {
+      "line": 9,
+      "source": "            latest[id] = event",
+      "note": "Save the newest event for this payment, including its version and status."
+    },
+    {
+      "line": 10,
+      "source": "    return {id: event[\"status\"] for id, event in latest.items()}",
+      "note": "Return a plain object of payment IDs and statuses; internal version information is not part of the output contract."
+    }
+  ],
+  "22": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    sold_to = owner = None",
+      "note": "Initialize both sold buyer and hold owner to null."
+    },
+    {
+      "line": 3,
+      "source": "    expires, outcomes = 0, []",
+      "note": "Initialize expiry and the action history."
+    },
+    {
+      "line": 4,
+      "source": "    for action in data[\"actions\"]:",
+      "note": "Process actions in time order; the reservation state persists between them."
+    },
+    {
+      "line": 5,
+      "source": "        time, buyer = action[\"time\"], action[\"buyer\"]",
+      "note": "Extract the time, buyer ID and action kind where present."
+    },
+    {
+      "line": 6,
+      "source": "        active = owner is not None and time < expires",
+      "note": "Determine whether a hold currently exists and the current time is strictly before its expiry."
+    },
+    {
+      "line": 7,
+      "source": "        if action[\"kind\"] == \"hold\":",
+      "note": "Choose the path for a reservation hold request."
+    },
+    {
+      "line": 8,
+      "source": "            if sold_to is None and not active:",
+      "note": "A new hold is allowed only when the seat has not sold and there is no live hold."
+    },
+    {
+      "line": 9,
+      "source": "                owner, expires = buyer, time + data[\"ttl\"]",
+      "note": "Update hold owner and expiry together after accepting the hold."
+    },
+    {
+      "line": 10,
+      "source": "                outcomes.append(\"held\")",
+      "note": "Record that this buyer acquired a hold."
+    },
+    {
+      "line": 11,
+      "source": "            else:",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 12,
+      "source": "                outcomes.append(\"unavailable\")",
+      "note": "Reject the hold if another valid hold exists or the seat is sold."
+    },
+    {
+      "line": 13,
+      "source": "        elif sold_to is None and active and owner == buyer:",
+      "note": "Confirm a sale only when still unsold, the hold is active, and the payer is its owner."
+    },
+    {
+      "line": 14,
+      "source": "            sold_to = buyer",
+      "note": "Set the final buyer; later requests cannot book the seat again."
+    },
+    {
+      "line": 15,
+      "source": "            outcomes.append(\"booked\")",
+      "note": "Record successful booking."
+    },
+    {
+      "line": 16,
+      "source": "        else:",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 17,
+      "source": "            outcomes.append(\"compensate\")",
+      "note": "Record compensate when a confirmation cannot be fulfilled; the payment must be handled separately."
+    },
+    {
+      "line": 18,
+      "source": "    return {\"soldTo\": sold_to, \"outcomes\": outcomes}",
+      "note": "Return the final buyer (or null when unsold) and each action's outcome."
+    }
+  ],
+  "23": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    return [count > data[\"nodes\"] / 2 for count in data[\"reachable\"]]",
+      "note": "For every reachability count, return true only if it exceeds half the configured node count. Half is not a majority; the rule keeps disjoint minorities from qualifying."
+    }
+  ],
+  "24": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    return [p[\"value\"] for p in data[\"proposals\"] if p[\"term\"] == data[\"term\"] and p[\"acknowledgements\"] > data[\"nodes\"] / 2]",
+      "note": "Filter by the current term and strict-majority count, then return the values in input order."
+    }
+  ],
+  "25": [
+    {
+      "line": 1,
+      "source": "from math import ceil",
+      "note": "Imports ceil to round a percentile rank up to the next whole number."
+    },
+    {
+      "line": 3,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 4,
+      "source": "    values = sorted(data[\"latencies\"])",
+      "note": "Sort the input values numerically to obtain the percentile ranks."
+    },
+    {
+      "line": 5,
+      "source": "    def percentile(p):",
+      "note": "Define a helper that takes a percentile as a fraction, avoiding three copies of the rank formula."
+    },
+    {
+      "line": 6,
+      "source": "        return values[ceil(p * len(values)) - 1] if values else None",
+      "note": "Use nearest rank: round p times count up, subtract one for zero-based indexing, and return null if no requests completed."
+    },
+    {
+      "line": 7,
+      "source": "    return {\"p50\": percentile(.5), \"p95\": percentile(.95), \"p99\": percentile(.99), \"throughput\": len(values) / data[\"duration\"]}",
+      "note": "Return p50, p95, p99 and completed requests per second; these describe both latency distribution and throughput."
+    }
+  ],
+  "26": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    failures, opened, until = 0, False, 0",
+      "note": "Initialize failure count, open flag and cooldown deadline together."
+    },
+    {
+      "line": 3,
+      "source": "    outcomes = []",
+      "note": "Start an outcome list for every call."
+    },
+    {
+      "line": 4,
+      "source": "    for call in data[\"calls\"]:",
+      "note": "Process calls in time order."
+    },
+    {
+      "line": 5,
+      "source": "        time, ok = call[\"time\"], call[\"ok\"]",
+      "note": "Extract the time and the simulated service result."
+    },
+    {
+      "line": 6,
+      "source": "        if opened and time < until:",
+      "note": "While the circuit is open and the cooldown has not elapsed, block the call without checking its upstream outcome."
+    },
+    {
+      "line": 7,
+      "source": "            outcomes.append(\"blocked\")",
+      "note": "Record blocked; this request does not reach the failing service."
+    },
+    {
+      "line": 8,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 9,
+      "source": "        outcomes.append(\"ok\" if ok else \"failed\")",
+      "note": "Record the actual success or failure for a call that is allowed through."
+    },
+    {
+      "line": 10,
+      "source": "        if ok:",
+      "note": "Check whether this call succeeded."
+    },
+    {
+      "line": 11,
+      "source": "            failures, opened = 0, False",
+      "note": "On success, reset the failure count and close the circuit."
+    },
+    {
+      "line": 12,
+      "source": "        else:",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 13,
+      "source": "            failures += 1",
+      "note": "Count another consecutive failed call."
+    },
+    {
+      "line": 14,
+      "source": "            if opened or failures >= data[\"threshold\"]:",
+      "note": "Open after reaching the threshold, or reopen immediately when a probe of an already-open circuit fails."
+    },
+    {
+      "line": 15,
+      "source": "                opened, until = True, time + data[\"cooldown\"]",
+      "note": "Reopen the circuit and set a fresh deadline in the same step."
+    },
+    {
+      "line": 16,
+      "source": "    return {\"outcomes\": outcomes, \"state\": \"open\" if opened else \"closed\"}",
+      "note": "Return all call outcomes and the current circuit state, independent of whether its deadline has elapsed."
+    }
+  ],
+  "27": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    provider, ledger = data[\"provider\"], data[\"ledger\"]",
+      "note": "Load the provider and ledger records."
+    },
+    {
+      "line": 3,
+      "source": "    return sorted(id for id in provider.keys() | ledger.keys() if id not in provider or id not in ledger or provider[id] != ledger[id])",
+      "note": "Check the union of IDs for missing or different statuses and return the matches sorted."
+    }
+  ],
+  "28": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    sold_to = owner = None",
+      "note": "Initialize both final buyer and hold owner to null."
+    },
+    {
+      "line": 3,
+      "source": "    expires = 0",
+      "note": "Start with no meaningful expiry until a hold is accepted."
+    },
+    {
+      "line": 4,
+      "source": "    holds, payments = set(), set()",
+      "note": "Initialize separate hold and payment deduplication sets."
+    },
+    {
+      "line": 5,
+      "source": "    compensations, outcomes = [], []",
+      "note": "Initialize both compensation and outcome lists."
+    },
+    {
+      "line": 6,
+      "source": "    for event in data[\"events\"]:",
+      "note": "Process events in arrival time order; preserve reservation state across events."
+    },
+    {
+      "line": 7,
+      "source": "        time, id, kind = event[\"time\"], event[\"id\"], event[\"kind\"]",
+      "note": "Extract event time, purchase ID and event kind."
+    },
+    {
+      "line": 8,
+      "source": "        active = owner is not None and time < expires",
+      "note": "Compute whether there is an unexpired hold. At its exact expiry, a hold is no longer valid."
+    },
+    {
+      "line": 9,
+      "source": "        if kind == \"timeout\":",
+      "note": "Check if this event reports a timeout."
+    },
+    {
+      "line": 10,
+      "source": "            outcomes.append(\"pending\")",
+      "note": "Record pending because a timeout does not prove a payment failed; it does not change seat or payment state."
+    },
+    {
+      "line": 11,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 12,
+      "source": "        seen = holds if kind == \"hold\" else payments",
+      "note": "Select the correct deduplication set based on event type; hold and paid IDs can match without being duplicate events."
+    },
+    {
+      "line": 13,
+      "source": "        if id in seen:",
+      "note": "Check if this ID has already processed this kind of event."
+    },
+    {
+      "line": 14,
+      "source": "            outcomes.append(\"duplicate\")",
+      "note": "Record duplicate without changing state or compensating twice."
+    },
+    {
+      "line": 15,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 16,
+      "source": "        seen.add(id)",
+      "note": "Mark this event as processed before the result, even if its hold or payment cannot succeed."
+    },
+    {
+      "line": 17,
+      "source": "        if kind == \"hold\":",
+      "note": "Select the hold request path."
+    },
+    {
+      "line": 18,
+      "source": "            if sold_to is None and not active:",
+      "note": "Allow a new hold only if the seat is unsold and no current hold is active."
+    },
+    {
+      "line": 19,
+      "source": "                owner, expires = id, time + data[\"ttl\"]",
+      "note": "Set the hold owner and expiry together after accepting the hold."
+    },
+    {
+      "line": 20,
+      "source": "                outcomes.append(\"held\")",
+      "note": "Record held to show the reservation succeeded."
+    },
+    {
+      "line": 21,
+      "source": "            else:",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 22,
+      "source": "                outcomes.append(\"unavailable\")",
+      "note": "Reject the hold if the seat is unavailable."
+    },
+    {
+      "line": 23,
+      "source": "        elif sold_to is None and active and owner == id:",
+      "note": "A paid event can book only when unsold, the hold is still active and it belongs to this purchase ID."
+    },
+    {
+      "line": 24,
+      "source": "            sold_to = id",
+      "note": "Record the purchaser as the final owner. Future payments cannot book the seat again."
+    },
+    {
+      "line": 25,
+      "source": "            outcomes.append(\"booked\")",
+      "note": "Record booked for a successful payment-to-reservation match."
+    },
+    {
+      "line": 26,
+      "source": "        else:",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 27,
+      "source": "            compensations.append(id)",
+      "note": "Add the paid ID to the compensation list. It cannot book, so payment must be handled separately."
+    },
+    {
+      "line": 28,
+      "source": "            outcomes.append(\"compensate\")",
+      "note": "Record compensate for this event instead of selling the seat."
+    },
+    {
+      "line": 29,
+      "source": "    return {\"soldTo\": sold_to, \"compensations\": compensations, \"outcomes\": outcomes}",
+      "note": "Return final buyer, distinct compensation IDs and ordered event outcomes."
+    }
+  ],
+  "104": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    target = data[\"target\"]",
+      "note": "Read the target node ID."
+    },
+    {
+      "line": 3,
+      "source": "    incoming, outgoing = set(), set()",
+      "note": "Initialize two separate collections for incoming and outgoing distinct neighbors."
+    },
+    {
+      "line": 4,
+      "source": "    for start, end in data[\"edges\"]:",
+      "note": "Iterate through edges, each of which has a source and destination."
+    },
+    {
+      "line": 5,
+      "source": "        if start == end:",
+      "note": "Ignore self-edges because a node depending on itself is excluded from these counts."
+    },
+    {
+      "line": 6,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 7,
+      "source": "        if end == target:",
+      "note": "Check whether the destination is the target."
+    },
+    {
+      "line": 8,
+      "source": "            incoming.add(start)",
+      "note": "Add the dependency source to the incoming set."
+    },
+    {
+      "line": 9,
+      "source": "        if start == target:",
+      "note": "Check whether the source is the target."
+    },
+    {
+      "line": 10,
+      "source": "            outgoing.add(end)",
+      "note": "Add the dependency destination to the outgoing set."
+    },
+    {
+      "line": 11,
+      "source": "    return {\"incoming\": len(incoming), \"outgoing\": len(outgoing)}",
+      "note": "Return the sizes of the two sets as the incoming and outgoing dependency counts."
+    }
+  ],
+  "105": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    graph, visiting, done = {}, set(), set()",
+      "note": "Initialize adjacency map, active path set and completed set together."
+    },
+    {
+      "line": 3,
+      "source": "    for start, end in data[\"edges\"]:",
+      "note": "Process each directed edge to build the graph."
+    },
+    {
+      "line": 4,
+      "source": "        graph.setdefault(start, []).append(end)",
+      "note": "Initialize the source's neighbor list if absent, then append the destination."
+    },
+    {
+      "line": 5,
+      "source": "    def cycle(node):",
+      "note": "Define a recursive cycle-check function for a starting node."
+    },
+    {
+      "line": 6,
+      "source": "        if node in visiting:",
+      "note": "Check whether this node is already on the current active path."
+    },
+    {
+      "line": 7,
+      "source": "            return True",
+      "note": "Return true; reaching an active ancestor proves a directed cycle."
+    },
+    {
+      "line": 8,
+      "source": "        if node in done:",
+      "note": "Check if the node was fully explored before."
+    },
+    {
+      "line": 9,
+      "source": "            return False",
+      "note": "Return false without repeating the completed search."
+    },
+    {
+      "line": 10,
+      "source": "        visiting.add(node)",
+      "note": "Mark this node as belonging to the current recursive path."
+    },
+    {
+      "line": 11,
+      "source": "        if any(cycle(neighbor) for neighbor in graph.get(node, [])):",
+      "note": "Recursively test every outgoing neighbor; a node with no neighbors uses an empty list."
+    },
+    {
+      "line": 12,
+      "source": "            return True",
+      "note": "Return true because at least one neighbor found a cycle."
+    },
+    {
+      "line": 13,
+      "source": "        visiting.remove(node)",
+      "note": "Remove the node from the active path when all its outgoing edges are explored."
+    },
+    {
+      "line": 14,
+      "source": "        done.add(node)",
+      "note": "Mark the node fully explored so shared dependencies are not searched repeatedly."
+    },
+    {
+      "line": 15,
+      "source": "        return False",
+      "note": "Return false because this traversal found no cycle."
+    },
+    {
+      "line": 16,
+      "source": "    return any(cycle(node) for node in graph)",
+      "note": "Check all graph starting nodes, including disconnected components. Return true if any traversal finds a cycle."
+    }
+  ],
+  "106": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    subtotal, discount, fee = data[\"subtotal\"], data[\"discount\"], data[\"fee\"]",
+      "note": "Extract the subtotal, discount percentage and fee from the input."
+    },
+    {
+      "line": 3,
+      "source": "    if subtotal < 0 or fee < 0 or not 0 <= discount <= 100:",
+      "note": "Validate nonnegative subtotal and fee, and a discount between zero and 100 percent."
+    },
+    {
+      "line": 4,
+      "source": "        return {\"error\": \"invalid\"}",
+      "note": "Return the invalid error before doing any arithmetic if validation fails."
+    },
+    {
+      "line": 5,
+      "source": "    return {\"total\": subtotal - subtotal * discount // 100 + fee}",
+      "note": "Calculate the discount as subtotal times percentage divided by 100, round it down to a whole unit, subtract it, then add the fee. Return the total."
+    }
+  ],
+  "107": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    blocked, seen, tags = set(data[\"blocked\"]), set(), []",
+      "note": "Initialize blocked and seen sets plus the ordered result list together."
+    },
+    {
+      "line": 3,
+      "source": "    for raw in data[\"tags\"]:",
+      "note": "Process tags in their original order."
+    },
+    {
+      "line": 4,
+      "source": "        tag = raw.strip().lower()",
+      "note": "Trim whitespace and convert to lowercase before checking the block list or duplicates."
+    },
+    {
+      "line": 5,
+      "source": "        if tag and tag not in blocked and tag not in seen:",
+      "note": "Require the normalized tag to be nonempty, unblocked and not already accepted."
+    },
+    {
+      "line": 6,
+      "source": "            seen.add(tag)",
+      "note": "Mark the normalized tag as seen to prevent repeats."
+    },
+    {
+      "line": 7,
+      "source": "            tags.append(tag)",
+      "note": "Append the valid tag in first-occurrence order."
+    },
+    {
+      "line": 8,
+      "source": "    return tags",
+      "note": "Return the list of normalized tags."
+    }
+  ],
+  "108": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    if data[\"version\"] == 1:",
+      "note": "Check whether this payload uses version 1."
+    },
+    {
+      "line": 3,
+      "source": "        return {\"amountMinor\": data[\"amount\"], \"currency\": \"NGN\"}",
+      "note": "Convert the legacy amount field into amountMinor and set currency to NGN."
+    },
+    {
+      "line": 4,
+      "source": "    if data[\"version\"] == 2:",
+      "note": "Check whether the input follows version 2."
+    },
+    {
+      "line": 5,
+      "source": "        return {\"amountMinor\": data[\"amountMinor\"], \"currency\": data[\"currency\"]}",
+      "note": "Return the version 2 amountMinor and currency fields in the shared output shape."
+    },
+    {
+      "line": 6,
+      "source": "    return {\"error\": \"unsupported\"}",
+      "note": "Reject any unknown version rather than guessing how to interpret money fields."
+    }
+  ],
+  "109": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    key = data[\"key\"]",
+      "note": "Read the requested shard key."
+    },
+    {
+      "line": 3,
+      "source": "    matches = [r for r in data[\"ranges\"] if r[\"start\"] <= key < r[\"end\"]]",
+      "note": "Select every range whose start is at or below the key and whose end is strictly above it. The upper boundary belongs to the next range."
+    },
+    {
+      "line": 4,
+      "source": "    return matches[0][\"owner\"] if len(matches) == 1 else None",
+      "note": "Return the owner only if exactly one range matches. Zero matches indicate a gap; multiple matches indicate overlap. Both return null."
+    }
+  ],
+  "110": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    for run in data[\"runs\"]:",
+      "note": "Loop through runs in the supplied newest-to-oldest order; newer entries override older ones."
+    },
+    {
+      "line": 3,
+      "source": "        for record in run:",
+      "note": "Inspect the records in the current run."
+    },
+    {
+      "line": 4,
+      "source": "            if record[\"key\"] == data[\"key\"]:",
+      "note": "Check whether this record has the requested key."
+    },
+    {
+      "line": 5,
+      "source": "                return record[\"value\"]",
+      "note": "Return the first matching value, even if null (a tombstone). Do not continue to older runs."
+    },
+    {
+      "line": 6,
+      "source": "    return None",
+      "note": "Return null only after all runs lack the key."
+    }
+  ],
+  "111": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    clock, result = data[\"start\"], []",
+      "note": "Initialize the current clock and an empty event-history list."
+    },
+    {
+      "line": 3,
+      "source": "    for event in data[\"events\"]:",
+      "note": "Loop through events in order."
+    },
+    {
+      "line": 4,
+      "source": "        if event[\"type\"] == \"receive\":",
+      "note": "Check if this event receives a message with a remote clock."
+    },
+    {
+      "line": 5,
+      "source": "            clock = max(clock, event[\"time\"])",
+      "note": "Set the local clock to the greater of the local and remote values before the increment."
+    },
+    {
+      "line": 6,
+      "source": "        clock += 1",
+      "note": "Increment once for this event, whether local or receive."
+    },
+    {
+      "line": 7,
+      "source": "        result.append(clock)",
+      "note": "Append the updated clock value to the history."
+    },
+    {
+      "line": 8,
+      "source": "    return result",
+      "note": "Return the complete history of event times."
+    }
+  ],
+  "112": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    remaining = dict.fromkeys(data[\"onCall\"])",
+      "note": "Use an ordered dictionary as a membership set so the original doctor order can be retained."
+    },
+    {
+      "line": 3,
+      "source": "    for id in data[\"leaves\"]:",
+      "note": "Process requested doctor leaves in order."
+    },
+    {
+      "line": 4,
+      "source": "        if len(remaining) > 1:",
+      "note": "Check that removing one doctor cannot leave the service without cover."
+    },
+    {
+      "line": 5,
+      "source": "            remaining.pop(id, None)",
+      "note": "Remove the ID if it is present; the default prevents an error for an already absent doctor."
+    },
+    {
+      "line": 6,
+      "source": "    return list(remaining)",
+      "note": "Return remaining IDs in original order, preserving the at-least-one-doctor invariant."
+    }
+  ],
+  "113": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    seen, totals = set(), {}",
+      "note": "Initialize the seen-ID set and regional totals map together."
+    },
+    {
+      "line": 3,
+      "source": "    for event in data[\"events\"]:",
+      "note": "Process events in input order."
+    },
+    {
+      "line": 4,
+      "source": "        if event[\"id\"] in seen:",
+      "note": "Skip an event whose ID was already seen, even if its replay has a different payload."
+    },
+    {
+      "line": 5,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 6,
+      "source": "        seen.add(event[\"id\"])",
+      "note": "Mark the first event with this ID as seen before adding its value."
+    },
+    {
+      "line": 7,
+      "source": "        region = event[\"region\"]",
+      "note": "Read the region name to use as the aggregation key."
+    },
+    {
+      "line": 8,
+      "source": "        totals[region] = totals.get(region, 0) + event[\"amount\"]",
+      "note": "Add the amount to the region's running total, defaulting to zero for its first event."
+    },
+    {
+      "line": 9,
+      "source": "    return totals",
+      "note": "Return a mapping from region name to total, including an empty object for no events."
+    }
+  ],
+  "114": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    seen, totals = set(), {}",
+      "note": "Initialize the deduplication set and window totals together."
+    },
+    {
+      "line": 3,
+      "source": "    for event in data[\"events\"]:",
+      "note": "Process events in arrival order; the window is computed from event time, not arrival position."
+    },
+    {
+      "line": 4,
+      "source": "        if event[\"id\"] in seen:",
+      "note": "Skip already-seen IDs before aggregation."
+    },
+    {
+      "line": 5,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 6,
+      "source": "        seen.add(event[\"id\"])",
+      "note": "Mark this first event as seen."
+    },
+    {
+      "line": 7,
+      "source": "        window = str(event[\"time\"] // data[\"width\"] * data[\"width\"])",
+      "note": "Calculate the window start by flooring time divided by width and multiplying by width. For example, time 13 with width 10 belongs to the window starting at 10."
+    },
+    {
+      "line": 8,
+      "source": "        totals[window] = totals.get(window, 0) + event[\"amount\"]",
+      "note": "Add the amount to that window's total using the window start as a string key, starting from zero for new windows."
+    },
+    {
+      "line": 9,
+      "source": "    return totals",
+      "note": "Return the window totals as an object, including an empty object for zero events."
+    }
+  ],
+  "115": [
+    {
+      "line": 1,
+      "source": "def solve(data):",
+      "note": "Defines solve, the function Faultline calls. The data parameter is the decoded input dictionary."
+    },
+    {
+      "line": 2,
+      "source": "    source, view = data[\"source\"], data[\"view\"]",
+      "note": "Load the source and derived view maps."
+    },
+    {
+      "line": 3,
+      "source": "    return {\"missing\": sorted(source.keys() - view.keys()),",
+      "note": "Missing is the set of source keys minus view keys; return these sorted."
+    },
+    {
+      "line": 4,
+      "source": "            \"extra\": sorted(view.keys() - source.keys()),",
+      "note": "Extra is the set of view keys minus source keys; return these sorted."
+    },
+    {
+      "line": 5,
+      "source": "            \"changed\": sorted(id for id in source.keys() & view.keys() if source[id] != view[id])}",
+      "note": "Changed is the intersection of keys whose prices differ; return these sorted."
+    }
+  ]
+}

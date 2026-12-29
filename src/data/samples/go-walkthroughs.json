@@ -1,0 +1,3957 @@
+{
+  "01": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 6,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 7,
+      "source": "    stock, requests := num(data[\"stock\"]), num(data[\"requests\"])",
+      "note": "Read both input counts as integers; Go's raw JSON numbers need conversion."
+    },
+    {
+      "line": 8,
+      "source": "    accepted := min(stock, requests)",
+      "note": "Choose the smaller of stock and requests. Accepting more would oversell the stock; accepting more requests than arrive is impossible."
+    },
+    {
+      "line": 9,
+      "source": "    return map[string]any{\"accepted\": accepted, \"rejected\": requests - accepted, \"remaining\": stock - accepted}",
+      "note": "Return the accepted count, rejected count and remaining stock together. These three values account for every request and ticket."
+    },
+    {
+      "line": 10,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "02": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 7,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 8,
+      "source": "    balance := num(data[\"balance\"])",
+      "note": "Start with the original account balance."
+    },
+    {
+      "line": 9,
+      "source": "    approved := []bool{}",
+      "note": "Start an empty list for approval decisions, in request order."
+    },
+    {
+      "line": 10,
+      "source": "    for _, raw := range arr(data[\"withdrawals\"]) {",
+      "note": "Process each withdrawal sequentially so the next request sees the updated balance."
+    },
+    {
+      "line": 11,
+      "source": "        amount := num(raw)",
+      "note": "Convert this withdrawal to a number usable in the comparison."
+    },
+    {
+      "line": 12,
+      "source": "        enough := amount <= balance",
+      "note": "Check whether the current balance covers the withdrawal; store the yes/no result."
+    },
+    {
+      "line": 13,
+      "source": "        if enough { balance -= amount }",
+      "note": "Subtract the amount only for an approved withdrawal; declined requests leave money intact."
+    },
+    {
+      "line": 14,
+      "source": "        approved = append(approved, enough)",
+      "note": "Append the approval decision, including false for a rejected withdrawal."
+    },
+    {
+      "line": 15,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 16,
+      "source": "    return map[string]any{\"balance\": balance, \"approved\": approved}",
+      "note": "Return the final balance and all decisions so the caller can verify the invariant."
+    },
+    {
+      "line": 17,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "03": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 6,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 7,
+      "source": "    a, b, amount := num(data[\"a\"]), num(data[\"b\"]), num(data[\"amount\"])",
+      "note": "Extract the two balances and requested amount from the input."
+    },
+    {
+      "line": 8,
+      "source": "    committed := !data[\"fail\"].(bool) && a >= amount",
+      "note": "Commit only when the failure flag is false and the sender has enough funds."
+    },
+    {
+      "line": 9,
+      "source": "    if committed {",
+      "note": "Guard both balance changes with the same commit decision, modelling an atomic transaction."
+    },
+    {
+      "line": 10,
+      "source": "        a -= amount",
+      "note": "Debit the sender by the transfer amount."
+    },
+    {
+      "line": 11,
+      "source": "        b += amount",
+      "note": "Credit the receiver by the same amount, preserving the total money."
+    },
+    {
+      "line": 12,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 13,
+      "source": "    return map[string]any{\"a\": a, \"b\": b, \"committed\": committed}",
+      "note": "Return both balances and the commit flag; a rejected transfer returns the original balances."
+    },
+    {
+      "line": 14,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "04": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 5,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 6,
+      "source": "    initial := data[\"initial\"]",
+      "note": "Read the initial snapshot from the input."
+    },
+    {
+      "line": 7,
+      "source": "    reads := []any{initial}",
+      "note": "Initialize the result with the first read, before any commits."
+    },
+    {
+      "line": 8,
+      "source": "    for _, value := range arr(data[\"commits\"]) {",
+      "note": "Loop through each committed value in order."
+    },
+    {
+      "line": 9,
+      "source": "        if data[\"mode\"] == \"repeatable_read\" { value = initial }",
+      "note": "Override the new value with the initial snapshot if this is repeatable read; otherwise keep the committed value."
+    },
+    {
+      "line": 10,
+      "source": "        reads = append(reads, value)",
+      "note": "Append the selected read to the history."
+    },
+    {
+      "line": 11,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 12,
+      "source": "    return reads",
+      "note": "Return the complete history of observed values."
+    },
+    {
+      "line": 13,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "05": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 4,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 5,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 7,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 8,
+      "source": "    owners := map[string]string{}",
+      "note": "Create a resource-to-worker map to track exclusive lock ownership."
+    },
+    {
+      "line": 9,
+      "source": "    results := []string{}",
+      "note": "Create an empty result list, one entry per operation."
+    },
+    {
+      "line": 10,
+      "source": "    for _, raw := range arr(data[\"operations\"]) {",
+      "note": "Process lock and unlock operations in the given order."
+    },
+    {
+      "line": 11,
+      "source": "        op := obj(raw)",
+      "note": "Convert the raw JSON operation into a map."
+    },
+    {
+      "line": 12,
+      "source": "        resource, worker := str(op[\"resource\"]), str(op[\"worker\"])",
+      "note": "Extract the worker and resource IDs. The action remains available in the operation."
+    },
+    {
+      "line": 13,
+      "source": "        owner, locked := owners[resource]",
+      "note": "Read the current owner and whether a lock entry exists; Go returns both values from a map lookup."
+    },
+    {
+      "line": 14,
+      "source": "        if op[\"action\"] == \"lock\" {",
+      "note": "Check whether this is a lock request."
+    },
+    {
+      "line": 15,
+      "source": "            if !locked || owner == worker {",
+      "note": "A worker can acquire a free resource or reacquire its own lock; a different holder must block it."
+    },
+    {
+      "line": 16,
+      "source": "                owners[resource] = worker",
+      "note": "Record this worker as the current owner."
+    },
+    {
+      "line": 17,
+      "source": "                results = append(results, \"acquired\")",
+      "note": "Record a successful acquisition."
+    },
+    {
+      "line": 18,
+      "source": "            } else { results = append(results, \"blocked\") }",
+      "note": "Record blocked for a lock held by a different worker."
+    },
+    {
+      "line": 19,
+      "source": "        } else if locked && owner == worker {",
+      "note": "For unlock requests, check that the requesting worker actually owns the lock."
+    },
+    {
+      "line": 20,
+      "source": "            delete(owners, resource)",
+      "note": "Remove the ownership entry, freeing the resource."
+    },
+    {
+      "line": 21,
+      "source": "            results = append(results, \"released\")",
+      "note": "Record a successful release."
+    },
+    {
+      "line": 22,
+      "source": "        } else { results = append(results, \"not_owner\") }",
+      "note": "Reject an unlock by anyone other than the owner."
+    },
+    {
+      "line": 23,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 24,
+      "source": "    return results",
+      "note": "Return decisions in the original operation order."
+    },
+    {
+      "line": 25,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "06": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 8,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 9,
+      "source": "    value, version := data[\"value\"], num(data[\"version\"])",
+      "note": "Load the original value and version from the input."
+    },
+    {
+      "line": 10,
+      "source": "    results := []bool{}",
+      "note": "Start an empty list of success/failure results."
+    },
+    {
+      "line": 11,
+      "source": "    for _, raw := range arr(data[\"edits\"]) {",
+      "note": "Process each attempted edit in order."
+    },
+    {
+      "line": 12,
+      "source": "        edit := obj(raw)",
+      "note": "Convert the raw edit to a map to read its fields."
+    },
+    {
+      "line": 13,
+      "source": "        matches := num(edit[\"expected\"]) == version",
+      "note": "Compare the caller's expected version against the current version to detect stale edits."
+    },
+    {
+      "line": 14,
+      "source": "        if matches {",
+      "note": "Change state only if the versions match."
+    },
+    {
+      "line": 15,
+      "source": "            value = edit[\"value\"]",
+      "note": "Replace the value with the accepted edit."
+    },
+    {
+      "line": 16,
+      "source": "            version++",
+      "note": "Increment the version so another caller using the old version cannot overwrite this edit."
+    },
+    {
+      "line": 17,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 18,
+      "source": "        results = append(results, matches)",
+      "note": "Record whether the edit was accepted, even when it was rejected."
+    },
+    {
+      "line": 19,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 20,
+      "source": "    return map[string]any{\"value\": value, \"version\": version, \"results\": results}",
+      "note": "Return the final value, version and ordered decisions."
+    },
+    {
+      "line": 21,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "07": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 7,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 9,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 10,
+      "source": "    balance := num(data[\"balance\"])",
+      "note": "Load the starting balance."
+    },
+    {
+      "line": 11,
+      "source": "    seen := map[string]bool{}",
+      "note": "Create a set of processed IDs to detect retries."
+    },
+    {
+      "line": 12,
+      "source": "    results := []string{}",
+      "note": "Start the result list for debit decisions."
+    },
+    {
+      "line": 13,
+      "source": "    for _, raw := range arr(data[\"debits\"]) {",
+      "note": "Process each debit in arrival order."
+    },
+    {
+      "line": 14,
+      "source": "        debit := obj(raw)",
+      "note": "Convert the raw debit object into a map."
+    },
+    {
+      "line": 15,
+      "source": "        id, amount := str(debit[\"id\"]), num(debit[\"amount\"])",
+      "note": "Extract the debit ID and amount."
+    },
+    {
+      "line": 16,
+      "source": "        if seen[id] {",
+      "note": "Check whether this ID has already been seen, even if it was declined last time."
+    },
+    {
+      "line": 17,
+      "source": "            results = append(results, \"duplicate\")",
+      "note": "Record duplicate rather than applying another debit."
+    },
+    {
+      "line": 18,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 19,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 20,
+      "source": "        seen[id] = true",
+      "note": "Mark every first request as seen before checking funds, so a declined ID cannot be retried as a new debit."
+    },
+    {
+      "line": 21,
+      "source": "        if amount > 0 && amount <= balance {",
+      "note": "Require both a positive amount and enough money; zero or negative amounts must not create money."
+    },
+    {
+      "line": 22,
+      "source": "            balance -= amount",
+      "note": "Subtract the accepted amount from the current balance."
+    },
+    {
+      "line": 23,
+      "source": "            results = append(results, \"approved\")",
+      "note": "Record approved for this request."
+    },
+    {
+      "line": 24,
+      "source": "        } else { results = append(results, \"declined\") }",
+      "note": "Record declined; the balance stays unchanged."
+    },
+    {
+      "line": 25,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 26,
+      "source": "    return map[string]any{\"balance\": balance, \"results\": results}",
+      "note": "Return the remaining money and the result for every input debit."
+    },
+    {
+      "line": 27,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "08": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 4,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 5,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 7,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 8,
+      "source": "    index := map[string]any{}",
+      "note": "Start a map to store the row index."
+    },
+    {
+      "line": 9,
+      "source": "    for _, raw := range arr(data[\"rows\"]) {",
+      "note": "Loop through the rows to construct the index once."
+    },
+    {
+      "line": 10,
+      "source": "        row := obj(raw)",
+      "note": "Convert the raw row into a map with ID and status fields."
+    },
+    {
+      "line": 11,
+      "source": "        index[str(row[\"id\"])] = row[\"status\"]",
+      "note": "Store the status under its ID, so subsequent lookups are direct."
+    },
+    {
+      "line": 12,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 13,
+      "source": "    values := []any{}",
+      "note": "Start an empty list for lookup results."
+    },
+    {
+      "line": 14,
+      "source": "    for _, id := range arr(data[\"ids\"]) {",
+      "note": "Read the requested IDs in order."
+    },
+    {
+      "line": 15,
+      "source": "        values = append(values, index[str(id)])",
+      "note": "Append the indexed status for this ID. A missing key in a Go map with any values returns nil, which encodes as null."
+    },
+    {
+      "line": 16,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 17,
+      "source": "    return values",
+      "note": "Return the status list."
+    },
+    {
+      "line": 18,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "09": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 7,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 9,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 10,
+      "source": "    type entry struct { value any; expires int }",
+      "note": "Define an entry with both a value and an expiry. The expiry is essential to deciding hits."
+    },
+    {
+      "line": 11,
+      "source": "    cache := map[string]entry{}",
+      "note": "Start the cache map, with one entry per key."
+    },
+    {
+      "line": 12,
+      "source": "    values := []any{}",
+      "note": "Start a list of values returned by reads."
+    },
+    {
+      "line": 13,
+      "source": "    hits := 0",
+      "note": "Start the hit counter at zero."
+    },
+    {
+      "line": 14,
+      "source": "    for _, raw := range arr(data[\"reads\"]) {",
+      "note": "Process reads in time order."
+    },
+    {
+      "line": 15,
+      "source": "        read := obj(raw)",
+      "note": "Convert the raw read into a map to access named fields."
+    },
+    {
+      "line": 16,
+      "source": "        key, time := str(read[\"key\"]), num(read[\"time\"])",
+      "note": "Read the key and time (and database value where unpacked)."
+    },
+    {
+      "line": 17,
+      "source": "        cached, exists := cache[key]",
+      "note": "Retrieve both the cached entry and the existence flag; a missing map key alone must not count as a hit."
+    },
+    {
+      "line": 18,
+      "source": "        if exists && time < cached.expires {",
+      "note": "A hit needs an existing entry AND a read time strictly before expiry; equality is already expired."
+    },
+    {
+      "line": 19,
+      "source": "            hits++",
+      "note": "Increase the hit count for the valid cached entry."
+    },
+    {
+      "line": 20,
+      "source": "            values = append(values, cached.value)",
+      "note": "Append the cached value, not the database value, because the entry is still valid."
+    },
+    {
+      "line": 21,
+      "source": "        } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 22,
+      "source": "            cache[key] = entry{read[\"db\"], time + num(data[\"ttl\"])}",
+      "note": "On a miss, save the database value with a fresh expiry of this time plus TTL. This also refreshes expired entries."
+    },
+    {
+      "line": 23,
+      "source": "            values = append(values, read[\"db\"])",
+      "note": "Append the database value for the miss."
+    },
+    {
+      "line": 24,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 25,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 26,
+      "source": "    return map[string]any{\"values\": values, \"hits\": hits}",
+      "note": "Return all observed values and the count of hits."
+    },
+    {
+      "line": 27,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "10": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 6,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 8,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 9,
+      "source": "    cache := []string{}",
+      "note": "Start the cache in least-recently-used to most-recently-used order."
+    },
+    {
+      "line": 10,
+      "source": "    hits := 0",
+      "note": "Count cache hits, starting at zero."
+    },
+    {
+      "line": 11,
+      "source": "    for _, raw := range arr(data[\"reads\"]) {",
+      "note": "Process every requested key in order."
+    },
+    {
+      "line": 12,
+      "source": "        key := str(raw)",
+      "note": "Convert the raw key to a string."
+    },
+    {
+      "line": 13,
+      "source": "        for i, existing := range cache {",
+      "note": "Scan the current list with both index and key; this simple list approach costs time proportional to capacity."
+    },
+    {
+      "line": 14,
+      "source": "            if existing == key {",
+      "note": "Compare each key to the requested one."
+    },
+    {
+      "line": 15,
+      "source": "                hits++",
+      "note": "Increase hits only for a key present before this read."
+    },
+    {
+      "line": 16,
+      "source": "                cache = append(cache[:i], cache[i+1:]...)",
+      "note": "Remove the matching list element by combining everything before and after its index."
+    },
+    {
+      "line": 17,
+      "source": "                break",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 18,
+      "source": "            }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 19,
+      "source": "        }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 20,
+      "source": "        cache = append(cache, key)",
+      "note": "Insert the key at the end, making it most recently used."
+    },
+    {
+      "line": 21,
+      "source": "        if len(cache) > num(data[\"capacity\"]) { cache = cache[1:] }",
+      "note": "If the size exceeds capacity, remove the key at the front (the least recently used). Zero capacity therefore retains no key."
+    },
+    {
+      "line": 22,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 23,
+      "source": "    return map[string]any{\"hits\": hits, \"cache\": cache}",
+      "note": "Return hits and the final cache keys in least-to-most-recent order."
+    },
+    {
+      "line": 24,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "11": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 8,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 9,
+      "source": "    last := num(data[\"last\"])",
+      "note": "Start with the highest token already accepted by the resource."
+    },
+    {
+      "line": 10,
+      "source": "    var value any",
+      "note": "There is no accepted value yet in this run; null represents that absence."
+    },
+    {
+      "line": 11,
+      "source": "    accepted := []bool{}",
+      "note": "Start a list for the acceptance decision of every write."
+    },
+    {
+      "line": 12,
+      "source": "    for _, raw := range arr(data[\"writes\"]) {",
+      "note": "Process writes in arrival order, which may differ from token order."
+    },
+    {
+      "line": 13,
+      "source": "        write := obj(raw)",
+      "note": "Convert the raw write into a map to read token and value."
+    },
+    {
+      "line": 14,
+      "source": "        fresh := num(write[\"token\"]) > last",
+      "note": "A write is fresh only if its fencing token is strictly greater than the last accepted token. Equal and old tokens are rejected."
+    },
+    {
+      "line": 15,
+      "source": "        if fresh {",
+      "note": "Only a fresh write can change stored state."
+    },
+    {
+      "line": 16,
+      "source": "            last, value = num(write[\"token\"]), write[\"value\"]",
+      "note": "Update both token and value together after acceptance."
+    },
+    {
+      "line": 17,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 18,
+      "source": "        accepted = append(accepted, fresh)",
+      "note": "Record the boolean decision for this write."
+    },
+    {
+      "line": 19,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 20,
+      "source": "    return map[string]any{\"last\": last, \"value\": value, \"accepted\": accepted}",
+      "note": "Return the last token, last accepted value and all decisions to show stale writes did not overwrite state."
+    },
+    {
+      "line": 21,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "12": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 8,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 9,
+      "source": "    primary, replica := obj(data[\"primary\"]), obj(data[\"replica\"])",
+      "note": "Load both server records so their versions and values can be compared."
+    },
+    {
+      "line": 10,
+      "source": "    result := []any{}",
+      "note": "Start a result list."
+    },
+    {
+      "line": 11,
+      "source": "    for _, mode := range arr(data[\"reads\"]) {",
+      "note": "Process each read mode in order."
+    },
+    {
+      "line": 12,
+      "source": "        value := primary[\"value\"]",
+      "note": "Default to primary to avoid serving a stale value."
+    },
+    {
+      "line": 13,
+      "source": "        if mode == \"session\" && num(replica[\"version\"]) >= num(data[\"minVersion\"]) {",
+      "note": "Permit the replica only for a session read whose replica version meets the required minimum."
+    },
+    {
+      "line": 14,
+      "source": "            value = replica[\"value\"]",
+      "note": "Override that default with the replica value only in the permitted path."
+    },
+    {
+      "line": 15,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 16,
+      "source": "        result = append(result, value)",
+      "note": "Add the selected value to the result list."
+    },
+    {
+      "line": 17,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 18,
+      "source": "    return result",
+      "note": "Return the list of read results."
+    },
+    {
+      "line": 19,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "13": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 7,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 8,
+      "source": "    processed, rejected, remaining := 0, 0, 0",
+      "note": "Initialize all three counters at zero, modelling an empty service."
+    },
+    {
+      "line": 9,
+      "source": "    for _, tick := range arr(data[\"ticks\"]) {",
+      "note": "Process each tick's arrivals; the queue carries over between ticks."
+    },
+    {
+      "line": 10,
+      "source": "        arrivals := num(tick)",
+      "note": "Convert this tick's JSON value to the count of arriving jobs."
+    },
+    {
+      "line": 11,
+      "source": "        admitted := min(arrivals, num(data[\"capacity\"]) - remaining)",
+      "note": "Admit only the smaller of new arrivals and remaining queue capacity."
+    },
+    {
+      "line": 12,
+      "source": "        rejected += arrivals - admitted",
+      "note": "Count arrivals that could not fit as rejected, enforcing the capacity limit."
+    },
+    {
+      "line": 13,
+      "source": "        remaining += admitted",
+      "note": "Add the admitted jobs to the queue."
+    },
+    {
+      "line": 14,
+      "source": "        finished := min(remaining, num(data[\"workers\"]))",
+      "note": "Workers finish no more than the queued jobs or available worker capacity."
+    },
+    {
+      "line": 15,
+      "source": "        remaining -= finished",
+      "note": "Remove the finished jobs from the queue to free space for the next tick."
+    },
+    {
+      "line": 16,
+      "source": "        processed += finished",
+      "note": "Increase the completed-job total by the finished count."
+    },
+    {
+      "line": 17,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 18,
+      "source": "    return map[string]any{\"processed\": processed, \"rejected\": rejected, \"remaining\": remaining}",
+      "note": "Return processed, rejected and still-queued jobs. These totals account for all arrivals."
+    },
+    {
+      "line": 19,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "14": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 4,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 5,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 7,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 8,
+      "source": "    committed := map[string]bool{}",
+      "note": "Track the set of job IDs that have committed an effect."
+    },
+    {
+      "line": 9,
+      "source": "    outcomes := []string{}",
+      "note": "Create a result list for the outcome of each delivery."
+    },
+    {
+      "line": 10,
+      "source": "    for _, raw := range arr(data[\"deliveries\"]) {",
+      "note": "Process deliveries in arrival order, including retries."
+    },
+    {
+      "line": 11,
+      "source": "        job := obj(raw)",
+      "note": "Convert a raw delivery into a map to access its fields."
+    },
+    {
+      "line": 12,
+      "source": "        id := str(job[\"id\"])",
+      "note": "Extract this delivery's ID to check for duplicates."
+    },
+    {
+      "line": 13,
+      "source": "        if committed[id] {",
+      "note": "Check whether this ID already committed."
+    },
+    {
+      "line": 14,
+      "source": "            outcomes = append(outcomes, \"duplicate_ack\")",
+      "note": "Record duplicate_ack; the retry causes no new side effect."
+    },
+    {
+      "line": 15,
+      "source": "        } else if job[\"crashBeforeCommit\"].(bool) {",
+      "note": "Check for a crash before commit."
+    },
+    {
+      "line": 16,
+      "source": "            outcomes = append(outcomes, \"retry\")",
+      "note": "Record retry because no effect was committed."
+    },
+    {
+      "line": 17,
+      "source": "        } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 18,
+      "source": "            committed[id] = true",
+      "note": "Record the ID as committed before considering acknowledgement. This models the durable effect."
+    },
+    {
+      "line": 19,
+      "source": "            if job[\"crashBeforeAck\"].(bool) {",
+      "note": "Check whether the worker crashed after saving its effect but before acknowledging."
+    },
+    {
+      "line": 20,
+      "source": "                outcomes = append(outcomes, \"committed_unacked\")",
+      "note": "Record committed_unacked; the broker may deliver the same ID again."
+    },
+    {
+      "line": 21,
+      "source": "            } else { outcomes = append(outcomes, \"committed_ack\") }",
+      "note": "Record committed_ack; the broker has received confirmation of the effect."
+    },
+    {
+      "line": 22,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 23,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 24,
+      "source": "    return map[string]any{\"effects\": len(committed), \"outcomes\": outcomes}",
+      "note": "Return the distinct committed-effect count and the ordered outcomes."
+    },
+    {
+      "line": 25,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "15": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "import (",
+      "note": "Starts the list of standard-library packages this file needs."
+    },
+    {
+      "line": 4,
+      "source": "    \"math\"",
+      "note": "Imports math helpers for numeric operations."
+    },
+    {
+      "line": 5,
+      "source": ")",
+      "note": "Ends the grouped import or expression."
+    },
+    {
+      "line": 7,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 8,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 9,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 10,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 12,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 13,
+      "source": "    attempts, status := 0, \"pending\"",
+      "note": "Initialize attempts and pending status together."
+    },
+    {
+      "line": 14,
+      "source": "    delays := []float64{}",
+      "note": "Start a list of delays scheduled between attempts."
+    },
+    {
+      "line": 15,
+      "source": "    budget := num(data[\"maxAttempts\"])",
+      "note": "Read the maximum attempt budget once."
+    },
+    {
+      "line": 16,
+      "source": "    for _, raw := range arr(data[\"outcomes\"]) {",
+      "note": "Process the outcomes in order."
+    },
+    {
+      "line": 17,
+      "source": "        if attempts >= budget { break }",
+      "note": "Stop before exceeding the maximum permitted attempts, including a budget of zero."
+    },
+    {
+      "line": 18,
+      "source": "        attempts++",
+      "note": "Count the current attempt before deciding whether to retry."
+    },
+    {
+      "line": 19,
+      "source": "        outcome := str(raw)",
+      "note": "Convert the raw outcome to a string."
+    },
+    {
+      "line": 20,
+      "source": "        if outcome != \"transient\" {",
+      "note": "Check for a non-transient result. Success and permanent errors must stop retrying."
+    },
+    {
+      "line": 21,
+      "source": "            status = outcome",
+      "note": "Preserve the terminal outcome as the final status."
+    },
+    {
+      "line": 22,
+      "source": "            break",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 23,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 24,
+      "source": "        if attempts == budget {",
+      "note": "If the current transient failure used the last permitted attempt, do not schedule another one."
+    },
+    {
+      "line": 25,
+      "source": "            status = \"dead_letter\"",
+      "note": "Set dead_letter to represent exhausted retry budget."
+    },
+    {
+      "line": 26,
+      "source": "            break",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 27,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 28,
+      "source": "        delay := math.Min(data[\"cap\"].(float64), data[\"base\"].(float64)*math.Pow(2, float64(attempts-1)))",
+      "note": "Calculate the capped exponential delay with math helpers."
+    },
+    {
+      "line": 29,
+      "source": "        delays = append(delays, delay)",
+      "note": "Append the scheduled delay to the history."
+    },
+    {
+      "line": 30,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 31,
+      "source": "    return map[string]any{\"status\": status, \"attempts\": attempts, \"delays\": delays}",
+      "note": "Return the final status, attempts made and scheduled delays."
+    },
+    {
+      "line": 32,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "16": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 4,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 5,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 7,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 8,
+      "source": "    pending := map[string]bool{}",
+      "note": "Start a set of pending outbox IDs."
+    },
+    {
+      "line": 9,
+      "source": "    order := []string{}",
+      "note": "Preserve the initial row order separately, because Go map iteration is unordered."
+    },
+    {
+      "line": 10,
+      "source": "    for _, raw := range arr(data[\"orders\"]) {",
+      "note": "Loop through orders to build the outbox."
+    },
+    {
+      "line": 11,
+      "source": "        item := obj(raw)",
+      "note": "Convert the raw order to a map."
+    },
+    {
+      "line": 12,
+      "source": "        id := str(item[\"id\"])",
+      "note": "Read this order ID so the pending outbox row can be keyed by its unique identifier."
+    },
+    {
+      "line": 13,
+      "source": "        if item[\"commit\"].(bool) && !pending[id] {",
+      "note": "Require that the order committed and has not already been recorded."
+    },
+    {
+      "line": 14,
+      "source": "            pending[id] = true",
+      "note": "Mark the committed order as pending."
+    },
+    {
+      "line": 15,
+      "source": "            order = append(order, id)",
+      "note": "Append the ID to the original row order."
+    },
+    {
+      "line": 16,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 17,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 18,
+      "source": "    published, remaining := []string{}, []string{}",
+      "note": "Initialize lists for successfully published and still-pending rows."
+    },
+    {
+      "line": 19,
+      "source": "    for _, raw := range arr(data[\"attempts\"]) {",
+      "note": "Process publisher attempts in order."
+    },
+    {
+      "line": 20,
+      "source": "        attempt := obj(raw)",
+      "note": "Convert the raw attempt to a map."
+    },
+    {
+      "line": 21,
+      "source": "        id := str(attempt[\"id\"])",
+      "note": "Read the ID of the attempted publish."
+    },
+    {
+      "line": 22,
+      "source": "        if !pending[id] || !attempt[\"publish\"].(bool) { continue }",
+      "note": "Ignore attempts for an ID that is not pending, or attempts where publish fails. The row stays pending if not successfully published."
+    },
+    {
+      "line": 23,
+      "source": "        published = append(published, id)",
+      "note": "Record the successfully published ID, including a possible repeated publish."
+    },
+    {
+      "line": 24,
+      "source": "        if attempt[\"mark\"].(bool) { delete(pending, id) }",
+      "note": "Remove the pending row only when the broker publish succeeded and the mark flag is true."
+    },
+    {
+      "line": 25,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 26,
+      "source": "    for _, id := range order {",
+      "note": "Walk the original order instead of ranging over the map so the pending result is deterministic."
+    },
+    {
+      "line": 27,
+      "source": "        if pending[id] { remaining = append(remaining, id) }",
+      "note": "Append only IDs that remain pending after all attempts."
+    },
+    {
+      "line": 28,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 29,
+      "source": "    return map[string]any{\"published\": published, \"pending\": remaining}",
+      "note": "Return the publish history and remaining unsent IDs in original order."
+    },
+    {
+      "line": 30,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "17": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 8,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 9,
+      "source": "    n := num(data[\"partitions\"])",
+      "note": "Read the number of partitions."
+    },
+    {
+      "line": 10,
+      "source": "    lanes := make([][]any, n)",
+      "note": "Allocate the outer slice with exactly one slot per lane."
+    },
+    {
+      "line": 11,
+      "source": "    for i := range lanes { lanes[i] = []any{} }",
+      "note": "Initialize each lane to an actual empty slice; otherwise Go would encode an unused lane as null instead of an empty array."
+    },
+    {
+      "line": 12,
+      "source": "    for _, raw := range arr(data[\"events\"]) {",
+      "note": "Process every event in arrival order."
+    },
+    {
+      "line": 13,
+      "source": "        event := obj(raw)",
+      "note": "Convert the raw event into a map to read its key and value."
+    },
+    {
+      "line": 14,
+      "source": "        index := ((num(event[\"key\"]) % n) + n) % n",
+      "note": "Use the remainder of key divided by partition count to select a lane. The extra modulo keeps a negative key within valid nonnegative indexes."
+    },
+    {
+      "line": 15,
+      "source": "        lanes[index] = append(lanes[index], event[\"value\"])",
+      "note": "Append the event value to its selected lane, preserving order in that lane."
+    },
+    {
+      "line": 16,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 17,
+      "source": "    return lanes",
+      "note": "Return every lane, including empty ones."
+    },
+    {
+      "line": 18,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "18": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 7,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 9,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 10,
+      "source": "    amounts := map[string]int{}",
+      "note": "Create a map from idempotency key to the original amount."
+    },
+    {
+      "line": 11,
+      "source": "    charges := 0",
+      "note": "Start the total of actual charges at zero."
+    },
+    {
+      "line": 12,
+      "source": "    results := []string{}",
+      "note": "Create an ordered list for request outcomes."
+    },
+    {
+      "line": 13,
+      "source": "    for _, raw := range arr(data[\"requests\"]) {",
+      "note": "Process requests in arrival order."
+    },
+    {
+      "line": 14,
+      "source": "        req := obj(raw)",
+      "note": "Convert the raw request into a map."
+    },
+    {
+      "line": 15,
+      "source": "        key, amount := str(req[\"key\"]), num(req[\"amount\"])",
+      "note": "Extract the key and amount from the request."
+    },
+    {
+      "line": 16,
+      "source": "        if old, exists := amounts[key]; exists {",
+      "note": "Go's map lookup returns the old amount and whether the key exists; use the existence flag even when the amount is zero."
+    },
+    {
+      "line": 17,
+      "source": "            if old == amount { results = append(results, \"replayed\") } else { results = append(results, \"conflict\") }",
+      "note": "Record replayed when the original amount matches, or conflict when the same key asks for a different amount."
+    },
+    {
+      "line": 18,
+      "source": "        } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 19,
+      "source": "            amounts[key] = amount",
+      "note": "Store the first amount so later requests can be compared."
+    },
+    {
+      "line": 20,
+      "source": "            charges += amount",
+      "note": "Add the amount only for a new key. This prevents duplicate charges."
+    },
+    {
+      "line": 21,
+      "source": "            results = append(results, \"created\")",
+      "note": "Record created to distinguish a new purchase from a replay."
+    },
+    {
+      "line": 22,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 23,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 24,
+      "source": "    return map[string]any{\"charges\": charges, \"results\": results}",
+      "note": "Return the total amount actually charged and the decision for each request."
+    },
+    {
+      "line": 25,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "19": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "import (",
+      "note": "Starts the list of standard-library packages this file needs."
+    },
+    {
+      "line": 4,
+      "source": "    \"math\"",
+      "note": "Imports math helpers for numeric operations."
+    },
+    {
+      "line": 5,
+      "source": ")",
+      "note": "Ends the grouped import or expression."
+    },
+    {
+      "line": 7,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 8,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 10,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 11,
+      "source": "    accepted, rejected := []any{}, []any{}",
+      "note": "Initialize acceptance and rejection lists together."
+    },
+    {
+      "line": 12,
+      "source": "    for _, raw := range arr(data[\"journals\"]) {",
+      "note": "Process every journal independently."
+    },
+    {
+      "line": 13,
+      "source": "        journal := obj(raw)",
+      "note": "Convert the raw journal into a map."
+    },
+    {
+      "line": 14,
+      "source": "        postings := arr(journal[\"postings\"])",
+      "note": "Load the journal's postings."
+    },
+    {
+      "line": 15,
+      "source": "        balance, valid := 0, len(postings) >= 2",
+      "note": "Set the validity flag based on minimum posting count and start the sum at zero."
+    },
+    {
+      "line": 16,
+      "source": "        for _, raw := range postings {",
+      "note": "Inspect each posting in the journal."
+    },
+    {
+      "line": 17,
+      "source": "            posting := obj(raw)",
+      "note": "Convert the raw posting into a map."
+    },
+    {
+      "line": 18,
+      "source": "            amount, ok := posting[\"amount\"].(float64)",
+      "note": "Read the decoded numeric amount and whether it is a float64; this allows the next check to reject non-numeric or fractional values."
+    },
+    {
+      "line": 19,
+      "source": "            side := posting[\"side\"]",
+      "note": "Read the posting side for validation and signed arithmetic."
+    },
+    {
+      "line": 20,
+      "source": "            if !ok || amount <= 0 || amount != math.Trunc(amount) || (side != \"debit\" && side != \"credit\") {",
+      "note": "Reject non-integers, nonpositive amounts and unrecognized sides."
+    },
+    {
+      "line": 21,
+      "source": "                valid = false",
+      "note": "Mark the entire journal invalid, rather than accepting a partial journal."
+    },
+    {
+      "line": 22,
+      "source": "                break",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 23,
+      "source": "            }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 24,
+      "source": "            if side == \"debit\" { balance += int(amount) } else { balance -= int(amount) }",
+      "note": "Add debit amounts and subtract credits; a balanced journal has a net of zero."
+    },
+    {
+      "line": 25,
+      "source": "        }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 26,
+      "source": "        if valid && balance == 0 {",
+      "note": "Add the accepted ID only if validation succeeded and credits equal debits."
+    },
+    {
+      "line": 27,
+      "source": "            accepted = append(accepted, journal[\"id\"])",
+      "note": "Append the valid journal's ID to the accepted list."
+    },
+    {
+      "line": 28,
+      "source": "        } else { rejected = append(rejected, journal[\"id\"]) }",
+      "note": "Append an invalid or unbalanced journal's ID to the rejected list."
+    },
+    {
+      "line": 29,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 30,
+      "source": "    return map[string]any{\"accepted\": accepted, \"rejected\": rejected}",
+      "note": "Return both lists of journal IDs."
+    },
+    {
+      "line": 31,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "20": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 4,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 5,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 7,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 8,
+      "source": "    payments := map[string]string{}",
+      "note": "Create a map from payment ID to its current status."
+    },
+    {
+      "line": 9,
+      "source": "    for _, raw := range arr(data[\"events\"]) {",
+      "note": "Process each payment event in order."
+    },
+    {
+      "line": 10,
+      "source": "        event := obj(raw)",
+      "note": "Convert the raw event into a map."
+    },
+    {
+      "line": 11,
+      "source": "        id, kind := str(event[\"id\"]), str(event[\"kind\"])",
+      "note": "Extract the event ID and kind."
+    },
+    {
+      "line": 12,
+      "source": "        if _, exists := payments[id]; kind == \"submit\" && !exists { payments[id] = \"pending\" }",
+      "note": "Only a first submit may create a pending payment; repeated submit must not reset a terminal result."
+    },
+    {
+      "line": 13,
+      "source": "        if payments[id] == \"pending\" {",
+      "note": "Only pending payments can transition to a terminal state. Unknown IDs and already-settled payments cannot change."
+    },
+    {
+      "line": 14,
+      "source": "            if kind == \"success\" { payments[id] = \"succeeded\" }",
+      "note": "A success event for a pending payment records succeeded."
+    },
+    {
+      "line": 15,
+      "source": "            if kind == \"failure\" { payments[id] = \"failed\" }",
+      "note": "A failure event for a pending payment records failed. A timeout does not match either branch, so it leaves the payment pending."
+    },
+    {
+      "line": 16,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 17,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 18,
+      "source": "    return payments",
+      "note": "Return an object mapping every known payment ID to its final status."
+    },
+    {
+      "line": 19,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "21": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 7,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 9,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 10,
+      "source": "    seen := map[string]bool{}",
+      "note": "Track processed event IDs, independently from payment IDs."
+    },
+    {
+      "line": 11,
+      "source": "    versions := map[string]int{}",
+      "note": "Track the highest accepted version separately, so version comparisons do not depend on status."
+    },
+    {
+      "line": 12,
+      "source": "    payments := map[string]any{}",
+      "note": "Store the status for each payment in a map."
+    },
+    {
+      "line": 13,
+      "source": "    for _, raw := range arr(data[\"events\"]) {",
+      "note": "Process events in delivery order, which may differ from version order."
+    },
+    {
+      "line": 14,
+      "source": "        event := obj(raw)",
+      "note": "Convert the raw event into a map."
+    },
+    {
+      "line": 15,
+      "source": "        eventID, id := str(event[\"event\"]), str(event[\"payment\"])",
+      "note": "Extract both the unique event ID and the payment ID; they serve different purposes."
+    },
+    {
+      "line": 16,
+      "source": "        if seen[eventID] { continue }",
+      "note": "Check for a repeated event ID and skip it rather than applying it twice."
+    },
+    {
+      "line": 17,
+      "source": "        seen[eventID] = true",
+      "note": "Mark the event ID as seen, even when its version turns out to be stale."
+    },
+    {
+      "line": 18,
+      "source": "        version := num(event[\"version\"])",
+      "note": "Read the authoritative event version as an integer."
+    },
+    {
+      "line": 19,
+      "source": "        if old, exists := versions[id]; !exists || version > old {",
+      "note": "Accept the event only for a new payment or a strictly higher version."
+    },
+    {
+      "line": 20,
+      "source": "            versions[id] = version",
+      "note": "Record the new highest version after accepting an event."
+    },
+    {
+      "line": 21,
+      "source": "            payments[id] = event[\"status\"]",
+      "note": "Store its corresponding status at the same time."
+    },
+    {
+      "line": 22,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 23,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 24,
+      "source": "    return payments",
+      "note": "Return a plain object of payment IDs and statuses; internal version information is not part of the output contract."
+    },
+    {
+      "line": 25,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "22": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 8,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 9,
+      "source": "    var soldTo, owner any",
+      "note": "Initialize both sold buyer and hold owner to null."
+    },
+    {
+      "line": 10,
+      "source": "    expires := 0",
+      "note": "Set an initial expiry value. It is ignored until a holder exists."
+    },
+    {
+      "line": 11,
+      "source": "    outcomes := []string{}",
+      "note": "Start a list for action outcomes."
+    },
+    {
+      "line": 12,
+      "source": "    for _, raw := range arr(data[\"actions\"]) {",
+      "note": "Process actions in time order; the reservation state persists between them."
+    },
+    {
+      "line": 13,
+      "source": "        action := obj(raw)",
+      "note": "Convert the raw action to a map."
+    },
+    {
+      "line": 14,
+      "source": "        time, buyer := num(action[\"time\"]), action[\"buyer\"]",
+      "note": "Extract the time, buyer ID and action kind where present."
+    },
+    {
+      "line": 15,
+      "source": "        active := owner != nil && time < expires",
+      "note": "Determine whether a hold currently exists and the current time is strictly before its expiry."
+    },
+    {
+      "line": 16,
+      "source": "        if action[\"kind\"] == \"hold\" {",
+      "note": "Choose the path for a reservation hold request."
+    },
+    {
+      "line": 17,
+      "source": "            if soldTo == nil && !active {",
+      "note": "A new hold is allowed only when the seat has not sold and there is no live hold."
+    },
+    {
+      "line": 18,
+      "source": "                owner, expires = buyer, time + num(data[\"ttl\"])",
+      "note": "Update hold owner and expiry together after accepting the hold."
+    },
+    {
+      "line": 19,
+      "source": "                outcomes = append(outcomes, \"held\")",
+      "note": "Record that this buyer acquired a hold."
+    },
+    {
+      "line": 20,
+      "source": "            } else { outcomes = append(outcomes, \"unavailable\") }",
+      "note": "Reject the hold if another valid hold exists or the seat is sold."
+    },
+    {
+      "line": 21,
+      "source": "        } else if soldTo == nil && active && owner == buyer {",
+      "note": "Confirm a sale only when still unsold, the hold is active, and the payer is its owner."
+    },
+    {
+      "line": 22,
+      "source": "            soldTo = buyer",
+      "note": "Set the final buyer; later requests cannot book the seat again."
+    },
+    {
+      "line": 23,
+      "source": "            outcomes = append(outcomes, \"booked\")",
+      "note": "Record successful booking."
+    },
+    {
+      "line": 24,
+      "source": "        } else { outcomes = append(outcomes, \"compensate\") }",
+      "note": "Record compensate when a confirmation cannot be fulfilled; the payment must be handled separately."
+    },
+    {
+      "line": 25,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 26,
+      "source": "    return map[string]any{\"soldTo\": soldTo, \"outcomes\": outcomes}",
+      "note": "Return the final buyer (or null when unsold) and each action's outcome."
+    },
+    {
+      "line": 27,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "23": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 7,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 8,
+      "source": "    result := []bool{}",
+      "note": "Start an ordered list of boolean quorum decisions."
+    },
+    {
+      "line": 9,
+      "source": "    for _, count := range arr(data[\"reachable\"]) {",
+      "note": "Examine each independent reachability count in order."
+    },
+    {
+      "line": 10,
+      "source": "        result = append(result, num(count) > num(data[\"nodes\"])/2)",
+      "note": "Append the strict-majority result. Go's integer division floors the half count, so exceeding it is still equivalent to a strict majority."
+    },
+    {
+      "line": 11,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 12,
+      "source": "    return result",
+      "note": "Return the decision list."
+    },
+    {
+      "line": 13,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "24": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 8,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 9,
+      "source": "    result := []any{}",
+      "note": "Create an empty list for accepted proposal values."
+    },
+    {
+      "line": 10,
+      "source": "    for _, raw := range arr(data[\"proposals\"]) {",
+      "note": "Process proposals in their input order."
+    },
+    {
+      "line": 11,
+      "source": "        p := obj(raw)",
+      "note": "Convert the raw proposal into a map."
+    },
+    {
+      "line": 12,
+      "source": "        if p[\"term\"] == data[\"term\"] && num(p[\"acknowledgements\"]) > num(data[\"nodes\"])/2 {",
+      "note": "Accept only the current term with more than half the configured nodes acknowledging. A minority cannot commit in this model."
+    },
+    {
+      "line": 13,
+      "source": "            result = append(result, p[\"value\"])",
+      "note": "Append the accepted value, not the whole proposal object."
+    },
+    {
+      "line": 14,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 15,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 16,
+      "source": "    return result",
+      "note": "Return the accepted values."
+    },
+    {
+      "line": 17,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "25": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "import (",
+      "note": "Starts the list of standard-library packages this file needs."
+    },
+    {
+      "line": 4,
+      "source": "    \"math\"",
+      "note": "Imports math helpers for numeric operations."
+    },
+    {
+      "line": 5,
+      "source": "    \"sort\"",
+      "note": "Imports sorting helpers to put values into a predictable order."
+    },
+    {
+      "line": 6,
+      "source": ")",
+      "note": "Ends the grouped import or expression."
+    },
+    {
+      "line": 8,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 10,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 11,
+      "source": "    values := []float64{}",
+      "note": "Start an empty slice of decoded floating-point latencies."
+    },
+    {
+      "line": 12,
+      "source": "    for _, value := range arr(data[\"latencies\"]) { values = append(values, value.(float64)) }",
+      "note": "Extract each raw JSON number into the numeric slice."
+    },
+    {
+      "line": 13,
+      "source": "    sort.Float64s(values)",
+      "note": "Sort the input values numerically to obtain the percentile ranks."
+    },
+    {
+      "line": 14,
+      "source": "    percentile := func(p float64) any {",
+      "note": "Define the percentile helper as a function variable returning either a number or nil."
+    },
+    {
+      "line": 15,
+      "source": "        if len(values) == 0 { return nil }",
+      "note": "Return nil for an empty sample, avoiding an invalid array index."
+    },
+    {
+      "line": 16,
+      "source": "        return values[int(math.Ceil(p*float64(len(values))))-1]",
+      "note": "Calculate the nearest-rank index by rounding up and subtracting one."
+    },
+    {
+      "line": 17,
+      "source": "    }",
+      "note": "Ends this helper function. The rest of solve can call it to reuse the logic."
+    },
+    {
+      "line": 18,
+      "source": "    return map[string]any{\"p50\": percentile(.5), \"p95\": percentile(.95), \"p99\": percentile(.99), \"throughput\": float64(len(values))/data[\"duration\"].(float64)}",
+      "note": "Return p50, p95, p99 and completed requests per second; these describe both latency distribution and throughput."
+    },
+    {
+      "line": 19,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "26": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 8,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 9,
+      "source": "    failures, until, open := 0, 0, false",
+      "note": "Initialize failure count, open flag and cooldown deadline together."
+    },
+    {
+      "line": 10,
+      "source": "    outcomes := []string{}",
+      "note": "Start an outcome list for every call."
+    },
+    {
+      "line": 11,
+      "source": "    for _, raw := range arr(data[\"calls\"]) {",
+      "note": "Process calls in time order."
+    },
+    {
+      "line": 12,
+      "source": "        call := obj(raw)",
+      "note": "Convert the raw call into a map."
+    },
+    {
+      "line": 13,
+      "source": "        time, ok := num(call[\"time\"]), call[\"ok\"].(bool)",
+      "note": "Extract the time and the simulated service result."
+    },
+    {
+      "line": 14,
+      "source": "        if open && time < until {",
+      "note": "While the circuit is open and the cooldown has not elapsed, block the call without checking its upstream outcome."
+    },
+    {
+      "line": 15,
+      "source": "            outcomes = append(outcomes, \"blocked\")",
+      "note": "Record blocked; this request does not reach the failing service."
+    },
+    {
+      "line": 16,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 17,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 18,
+      "source": "        if ok {",
+      "note": "Check whether this call succeeded."
+    },
+    {
+      "line": 19,
+      "source": "            outcomes = append(outcomes, \"ok\")",
+      "note": "Record the allowed call as successful."
+    },
+    {
+      "line": 20,
+      "source": "            failures, open = 0, false",
+      "note": "On success, reset the failure count and close the circuit."
+    },
+    {
+      "line": 21,
+      "source": "        } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 22,
+      "source": "            outcomes = append(outcomes, \"failed\")",
+      "note": "Record the allowed call as failed."
+    },
+    {
+      "line": 23,
+      "source": "            failures++",
+      "note": "Count another consecutive failed call."
+    },
+    {
+      "line": 24,
+      "source": "            if open || failures >= num(data[\"threshold\"]) {",
+      "note": "Open after reaching the threshold, or reopen immediately when a probe of an already-open circuit fails."
+    },
+    {
+      "line": 25,
+      "source": "                open, until = true, time + num(data[\"cooldown\"])",
+      "note": "Reopen the circuit and set a fresh deadline in the same step."
+    },
+    {
+      "line": 26,
+      "source": "            }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 27,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 28,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 29,
+      "source": "    state := \"closed\"",
+      "note": "Default the result state label to closed."
+    },
+    {
+      "line": 30,
+      "source": "    if open { state = \"open\" }",
+      "note": "Change the label to open if the circuit flag is set."
+    },
+    {
+      "line": 31,
+      "source": "    return map[string]any{\"outcomes\": outcomes, \"state\": state}",
+      "note": "Return all call outcomes and the current circuit state, independent of whether its deadline has elapsed."
+    },
+    {
+      "line": 32,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "27": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "import (",
+      "note": "Starts the list of standard-library packages this file needs."
+    },
+    {
+      "line": 4,
+      "source": "    \"sort\"",
+      "note": "Imports sorting helpers to put values into a predictable order."
+    },
+    {
+      "line": 5,
+      "source": ")",
+      "note": "Ends the grouped import or expression."
+    },
+    {
+      "line": 7,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 9,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 10,
+      "source": "    provider, ledger := obj(data[\"provider\"]), obj(data[\"ledger\"])",
+      "note": "Load the provider and ledger records."
+    },
+    {
+      "line": 11,
+      "source": "    result := []string{}",
+      "note": "Start an empty list of discrepancies."
+    },
+    {
+      "line": 12,
+      "source": "    for id, status := range provider {",
+      "note": "Loop through provider IDs with their status to find missing ledger entries or differing status."
+    },
+    {
+      "line": 13,
+      "source": "        if other, exists := ledger[id]; !exists || status != other { result = append(result, id) }",
+      "note": "Append the ID if the ledger lacks it or holds a different status."
+    },
+    {
+      "line": 14,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 15,
+      "source": "    for id := range ledger {",
+      "note": "Loop through ledger IDs to find entries absent from the provider."
+    },
+    {
+      "line": 16,
+      "source": "        if _, exists := provider[id]; !exists { result = append(result, id) }",
+      "note": "Append only missing provider IDs here; IDs present in both were already checked."
+    },
+    {
+      "line": 17,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 18,
+      "source": "    sort.Strings(result)",
+      "note": "Sort discrepancies so the output order is predictable."
+    },
+    {
+      "line": 19,
+      "source": "    return result",
+      "note": "Return the sorted discrepancy list."
+    },
+    {
+      "line": 20,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "28": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 7,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 9,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 10,
+      "source": "    var soldTo, owner any",
+      "note": "Initialize both final buyer and hold owner to null."
+    },
+    {
+      "line": 11,
+      "source": "    expires := 0",
+      "note": "Start with no meaningful expiry until a hold is accepted."
+    },
+    {
+      "line": 12,
+      "source": "    holds, payments := map[string]bool{}, map[string]bool{}",
+      "note": "Initialize separate hold and payment deduplication sets."
+    },
+    {
+      "line": 13,
+      "source": "    compensations, outcomes := []string{}, []string{}",
+      "note": "Initialize both compensation and outcome lists."
+    },
+    {
+      "line": 14,
+      "source": "    for _, raw := range arr(data[\"events\"]) {",
+      "note": "Process events in arrival time order; preserve reservation state across events."
+    },
+    {
+      "line": 15,
+      "source": "        event := obj(raw)",
+      "note": "Convert the raw event into a map."
+    },
+    {
+      "line": 16,
+      "source": "        time, id, kind := num(event[\"time\"]), str(event[\"id\"]), str(event[\"kind\"])",
+      "note": "Extract event time, purchase ID and event kind."
+    },
+    {
+      "line": 17,
+      "source": "        active := owner != nil && time < expires",
+      "note": "Compute whether there is an unexpired hold. At its exact expiry, a hold is no longer valid."
+    },
+    {
+      "line": 18,
+      "source": "        if kind == \"timeout\" {",
+      "note": "Check if this event reports a timeout."
+    },
+    {
+      "line": 19,
+      "source": "            outcomes = append(outcomes, \"pending\")",
+      "note": "Record pending because a timeout does not prove a payment failed; it does not change seat or payment state."
+    },
+    {
+      "line": 20,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 21,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 22,
+      "source": "        seen := payments",
+      "note": "Default to the payment-event deduplication map."
+    },
+    {
+      "line": 23,
+      "source": "        if kind == \"hold\" { seen = holds }",
+      "note": "For a hold event, select the separate hold-request map instead."
+    },
+    {
+      "line": 24,
+      "source": "        if seen[id] {",
+      "note": "Check if this ID has already processed this kind of event."
+    },
+    {
+      "line": 25,
+      "source": "            outcomes = append(outcomes, \"duplicate\")",
+      "note": "Record duplicate without changing state or compensating twice."
+    },
+    {
+      "line": 26,
+      "source": "            continue",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 27,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 28,
+      "source": "        seen[id] = true",
+      "note": "Mark this event as processed before the result, even if its hold or payment cannot succeed."
+    },
+    {
+      "line": 29,
+      "source": "        if kind == \"hold\" {",
+      "note": "Select the hold request path."
+    },
+    {
+      "line": 30,
+      "source": "            if soldTo == nil && !active {",
+      "note": "Allow a new hold only if the seat is unsold and no current hold is active."
+    },
+    {
+      "line": 31,
+      "source": "                owner, expires = id, time + num(data[\"ttl\"])",
+      "note": "Set the hold owner and expiry together after accepting the hold."
+    },
+    {
+      "line": 32,
+      "source": "                outcomes = append(outcomes, \"held\")",
+      "note": "Record held to show the reservation succeeded."
+    },
+    {
+      "line": 33,
+      "source": "            } else { outcomes = append(outcomes, \"unavailable\") }",
+      "note": "Reject the hold if the seat is unavailable."
+    },
+    {
+      "line": 34,
+      "source": "        } else if soldTo == nil && active && owner == id {",
+      "note": "A paid event can book only when unsold, the hold is still active and it belongs to this purchase ID."
+    },
+    {
+      "line": 35,
+      "source": "            soldTo = id",
+      "note": "Record the purchaser as the final owner. Future payments cannot book the seat again."
+    },
+    {
+      "line": 36,
+      "source": "            outcomes = append(outcomes, \"booked\")",
+      "note": "Record booked for a successful payment-to-reservation match."
+    },
+    {
+      "line": 37,
+      "source": "        } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 38,
+      "source": "            compensations = append(compensations, id)",
+      "note": "Add the paid ID to the compensation list. It cannot book, so payment must be handled separately."
+    },
+    {
+      "line": 39,
+      "source": "            outcomes = append(outcomes, \"compensate\")",
+      "note": "Record compensate for this event instead of selling the seat."
+    },
+    {
+      "line": 40,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 41,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 42,
+      "source": "    return map[string]any{\"soldTo\": soldTo, \"compensations\": compensations, \"outcomes\": outcomes}",
+      "note": "Return final buyer, distinct compensation IDs and ordered event outcomes."
+    },
+    {
+      "line": 43,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "104": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 4,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 6,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 7,
+      "source": "    incoming, outgoing := map[string]bool{}, map[string]bool{}",
+      "note": "Initialize two separate collections for incoming and outgoing distinct neighbors."
+    },
+    {
+      "line": 8,
+      "source": "    for _, raw := range arr(data[\"edges\"]) {",
+      "note": "Iterate through edges, each of which has a source and destination."
+    },
+    {
+      "line": 9,
+      "source": "        edge := arr(raw)",
+      "note": "Convert the raw edge into a slice containing two fields."
+    },
+    {
+      "line": 10,
+      "source": "        from, to := str(edge[0]), str(edge[1])",
+      "note": "Read its source and destination strings."
+    },
+    {
+      "line": 11,
+      "source": "        if from == to { continue }",
+      "note": "Ignore self-edges because a node depending on itself is excluded from these counts."
+    },
+    {
+      "line": 12,
+      "source": "        if to == data[\"target\"] { incoming[from] = true }",
+      "note": "If the destination is the target, record the source in the incoming set. Repeated edges count only once."
+    },
+    {
+      "line": 13,
+      "source": "        if from == data[\"target\"] { outgoing[to] = true }",
+      "note": "If the source is the target, record the destination in the outgoing set. Repeated edges count only once."
+    },
+    {
+      "line": 14,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 15,
+      "source": "    return map[string]any{\"incoming\": len(incoming), \"outgoing\": len(outgoing)}",
+      "note": "Return the sizes of the two sets as the incoming and outgoing dependency counts."
+    },
+    {
+      "line": 16,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "105": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 4,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 6,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 7,
+      "source": "    graph := map[string][]string{}",
+      "note": "Build an adjacency map so each node can quickly find the nodes it points to."
+    },
+    {
+      "line": 8,
+      "source": "    visiting, done := map[string]bool{}, map[string]bool{}",
+      "note": "Initialize both traversal maps together."
+    },
+    {
+      "line": 9,
+      "source": "    for _, raw := range arr(data[\"edges\"]) {",
+      "note": "Process each directed edge to build the graph."
+    },
+    {
+      "line": 10,
+      "source": "        edge := arr(raw)",
+      "note": "Convert the raw edge to a two-element slice."
+    },
+    {
+      "line": 11,
+      "source": "        from, to := str(edge[0]), str(edge[1])",
+      "note": "Extract source and destination IDs."
+    },
+    {
+      "line": 12,
+      "source": "        graph[from] = append(graph[from], to)",
+      "note": "Append the destination to the source's outgoing neighbors."
+    },
+    {
+      "line": 13,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 14,
+      "source": "    var cycle func(string) bool",
+      "note": "Declare the recursive function variable before assigning the function body so it can refer to itself."
+    },
+    {
+      "line": 15,
+      "source": "    cycle = func(node string) bool {",
+      "note": "Define a recursive cycle-check function for a starting node."
+    },
+    {
+      "line": 16,
+      "source": "        if visiting[node] { return true }",
+      "note": "Return true when the node is already on the current path, including a self-edge."
+    },
+    {
+      "line": 17,
+      "source": "        if done[node] { return false }",
+      "note": "Return false when the node is fully explored; no cycle was found in its subtree."
+    },
+    {
+      "line": 18,
+      "source": "        visiting[node] = true",
+      "note": "Mark this node as belonging to the current recursive path."
+    },
+    {
+      "line": 19,
+      "source": "        for _, next := range graph[node] {",
+      "note": "Loop through outgoing neighbors."
+    },
+    {
+      "line": 20,
+      "source": "            if cycle(next) { return true }",
+      "note": "If that neighbor detects a cycle, propagate true back to the caller."
+    },
+    {
+      "line": 21,
+      "source": "        }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 22,
+      "source": "        delete(visiting, node)",
+      "note": "Remove the node from the active path when all its outgoing edges are explored."
+    },
+    {
+      "line": 23,
+      "source": "        done[node] = true",
+      "note": "Mark the node fully explored so shared dependencies are not searched repeatedly."
+    },
+    {
+      "line": 24,
+      "source": "        return false",
+      "note": "Return false because this traversal found no cycle."
+    },
+    {
+      "line": 25,
+      "source": "    }",
+      "note": "Ends this helper function. The rest of solve can call it to reuse the logic."
+    },
+    {
+      "line": 26,
+      "source": "    for node := range graph {",
+      "note": "Loop through every source node so disconnected components are checked."
+    },
+    {
+      "line": 27,
+      "source": "        if cycle(node) { return true }",
+      "note": "Return true as soon as a traversal finds a cycle."
+    },
+    {
+      "line": 28,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 29,
+      "source": "    return false",
+      "note": "Return false because every component was checked without finding a cycle."
+    },
+    {
+      "line": 30,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "106": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 6,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 7,
+      "source": "    subtotal, discount, fee := num(data[\"subtotal\"]), num(data[\"discount\"]), num(data[\"fee\"])",
+      "note": "Extract the subtotal, discount percentage and fee from the input."
+    },
+    {
+      "line": 8,
+      "source": "    if subtotal < 0 || fee < 0 || discount < 0 || discount > 100 { return map[string]string{\"error\": \"invalid\"} }",
+      "note": "Reject invalid amounts or out-of-range discounts before doing price calculations."
+    },
+    {
+      "line": 9,
+      "source": "    return map[string]int{\"total\": subtotal - subtotal*discount/100 + fee}",
+      "note": "Integer division rounds the nonnegative discount amount down. Subtract it before adding the fee and return the total as required."
+    },
+    {
+      "line": 10,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "107": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "import (",
+      "note": "Starts the list of standard-library packages this file needs."
+    },
+    {
+      "line": 4,
+      "source": "    \"strings\"",
+      "note": "Imports text helpers for trimming spaces and changing case."
+    },
+    {
+      "line": 5,
+      "source": ")",
+      "note": "Ends the grouped import or expression."
+    },
+    {
+      "line": 7,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 8,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 10,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 11,
+      "source": "    blocked, seen := map[string]bool{}, map[string]bool{}",
+      "note": "Initialize the blocked and seen maps as sets."
+    },
+    {
+      "line": 12,
+      "source": "    for _, raw := range arr(data[\"blocked\"]) { blocked[str(raw)] = true }",
+      "note": "Add each blocked tag to the map, using true as a membership marker."
+    },
+    {
+      "line": 13,
+      "source": "    result := []string{}",
+      "note": "Create the empty output slice."
+    },
+    {
+      "line": 14,
+      "source": "    for _, raw := range arr(data[\"tags\"]) {",
+      "note": "Process tags in their original order."
+    },
+    {
+      "line": 15,
+      "source": "        tag := strings.ToLower(strings.TrimSpace(str(raw)))",
+      "note": "Trim whitespace and convert to lowercase before checking the block list or duplicates."
+    },
+    {
+      "line": 16,
+      "source": "        if tag != \"\" && !blocked[tag] && !seen[tag] {",
+      "note": "Require the normalized tag to be nonempty, unblocked and not already accepted."
+    },
+    {
+      "line": 17,
+      "source": "            seen[tag] = true",
+      "note": "Mark the normalized tag as seen to prevent repeats."
+    },
+    {
+      "line": 18,
+      "source": "            result = append(result, tag)",
+      "note": "Append the valid tag in first-occurrence order."
+    },
+    {
+      "line": 19,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 20,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 21,
+      "source": "    return result",
+      "note": "Return the list of normalized tags."
+    },
+    {
+      "line": 22,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "108": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 6,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 7,
+      "source": "    switch num(data[\"version\"]) {",
+      "note": "Switch on the schema version so each supported version has an explicit path."
+    },
+    {
+      "line": 8,
+      "source": "    case 1:",
+      "note": "Check whether this payload uses version 1."
+    },
+    {
+      "line": 9,
+      "source": "        return map[string]any{\"amountMinor\": data[\"amount\"], \"currency\": \"NGN\"}",
+      "note": "Convert the legacy amount field into amountMinor and set currency to NGN."
+    },
+    {
+      "line": 10,
+      "source": "    case 2:",
+      "note": "Check whether the input follows version 2."
+    },
+    {
+      "line": 11,
+      "source": "        return map[string]any{\"amountMinor\": data[\"amountMinor\"], \"currency\": data[\"currency\"]}",
+      "note": "Return the version 2 amountMinor and currency fields in the shared output shape."
+    },
+    {
+      "line": 12,
+      "source": "    default:",
+      "note": "Select the fallback path when no supported version matched."
+    },
+    {
+      "line": 13,
+      "source": "        return map[string]string{\"error\": \"unsupported\"}",
+      "note": "Reject any unknown version rather than guessing how to interpret money fields."
+    },
+    {
+      "line": 14,
+      "source": "    }",
+      "note": "Ends the current block or object."
+    },
+    {
+      "line": 15,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "109": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 8,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 9,
+      "source": "    key := num(data[\"key\"])",
+      "note": "Read the requested shard key."
+    },
+    {
+      "line": 10,
+      "source": "    matches := []any{}",
+      "note": "Start a list of matching owners."
+    },
+    {
+      "line": 11,
+      "source": "    for _, raw := range arr(data[\"ranges\"]) {",
+      "note": "Check every configured range so overlaps cannot be missed."
+    },
+    {
+      "line": 12,
+      "source": "        r := obj(raw)",
+      "note": "Convert the raw range into a map."
+    },
+    {
+      "line": 13,
+      "source": "        if num(r[\"start\"]) <= key && key < num(r[\"end\"]) {",
+      "note": "Check the half-open boundary condition."
+    },
+    {
+      "line": 14,
+      "source": "            matches = append(matches, r[\"owner\"])",
+      "note": "Save this matching owner."
+    },
+    {
+      "line": 15,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 16,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 17,
+      "source": "    if len(matches) == 1 { return matches[0] }",
+      "note": "Return the single owner when exactly one range matched."
+    },
+    {
+      "line": 18,
+      "source": "    return nil",
+      "note": "Return nil for no match or overlapping matches."
+    },
+    {
+      "line": 19,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "110": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 4,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 6,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 7,
+      "source": "    for _, run := range arr(data[\"runs\"]) {",
+      "note": "Loop through runs in the supplied newest-to-oldest order; newer entries override older ones."
+    },
+    {
+      "line": 8,
+      "source": "        for _, raw := range arr(run) {",
+      "note": "Inspect the records in the current run."
+    },
+    {
+      "line": 9,
+      "source": "            record := obj(raw)",
+      "note": "Convert a raw record to a map to read key and value."
+    },
+    {
+      "line": 10,
+      "source": "            if record[\"key\"] == data[\"key\"] { return record[\"value\"] }",
+      "note": "Return the first matching value, even if null (a tombstone). Do not continue to older runs."
+    },
+    {
+      "line": 11,
+      "source": "        }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 12,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 13,
+      "source": "    return nil",
+      "note": "Return null only after all runs lack the key."
+    },
+    {
+      "line": 14,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "111": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 8,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 9,
+      "source": "    clock := num(data[\"start\"])",
+      "note": "Start the logical clock at the requested initial value."
+    },
+    {
+      "line": 10,
+      "source": "    result := []int{}",
+      "note": "Start a list for computed logical times."
+    },
+    {
+      "line": 11,
+      "source": "    for _, raw := range arr(data[\"events\"]) {",
+      "note": "Loop through events in order."
+    },
+    {
+      "line": 12,
+      "source": "        event := obj(raw)",
+      "note": "Convert the raw event into a map."
+    },
+    {
+      "line": 13,
+      "source": "        if event[\"type\"] == \"receive\" { clock = max(clock, num(event[\"time\"])) }",
+      "note": "On receive, use the larger of the local and received clock values; the next increment will put the event after both."
+    },
+    {
+      "line": 14,
+      "source": "        clock++",
+      "note": "Increment once for this event, whether local or receive."
+    },
+    {
+      "line": 15,
+      "source": "        result = append(result, clock)",
+      "note": "Append the updated clock value to the history."
+    },
+    {
+      "line": 16,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 17,
+      "source": "    return result",
+      "note": "Return the complete history of event times."
+    },
+    {
+      "line": 18,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "112": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 4,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 6,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 7,
+      "source": "    remaining := map[string]bool{}",
+      "note": "Start the membership map."
+    },
+    {
+      "line": 8,
+      "source": "    for _, id := range arr(data[\"onCall\"]) { remaining[str(id)] = true }",
+      "note": "Populate it with all currently on-call IDs."
+    },
+    {
+      "line": 9,
+      "source": "    for _, id := range arr(data[\"leaves\"]) {",
+      "note": "Process requested doctor leaves in order."
+    },
+    {
+      "line": 10,
+      "source": "        if len(remaining) > 1 { delete(remaining, str(id)) }",
+      "note": "Process each leave request. Remove its ID only when more than one doctor remains; deleting an absent ID has no effect."
+    },
+    {
+      "line": 11,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 12,
+      "source": "    result := []string{}",
+      "note": "Go maps have no guaranteed iteration order; allocate a separate output list."
+    },
+    {
+      "line": 13,
+      "source": "    for _, id := range arr(data[\"onCall\"]) {",
+      "note": "Loop through the original on-call array to restore its ordering."
+    },
+    {
+      "line": 14,
+      "source": "        if remaining[str(id)] { result = append(result, str(id)) }",
+      "note": "Add an ID only if it remains in the membership map."
+    },
+    {
+      "line": 15,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 16,
+      "source": "    return result",
+      "note": "Return remaining IDs in original order, preserving the at-least-one-doctor invariant."
+    },
+    {
+      "line": 17,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "113": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 4,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 5,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 6,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 7,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 9,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 10,
+      "source": "    seen := map[string]bool{}",
+      "note": "Track seen event IDs so a replay does not add to the total twice."
+    },
+    {
+      "line": 11,
+      "source": "    totals := map[string]int{}",
+      "note": "Start a map of running integer sums by region."
+    },
+    {
+      "line": 12,
+      "source": "    for _, raw := range arr(data[\"events\"]) {",
+      "note": "Process events in input order."
+    },
+    {
+      "line": 13,
+      "source": "        event := obj(raw)",
+      "note": "Convert the raw event into a map."
+    },
+    {
+      "line": 14,
+      "source": "        id := str(event[\"id\"])",
+      "note": "Extract its unique ID to detect duplicates."
+    },
+    {
+      "line": 15,
+      "source": "        if seen[id] { continue }",
+      "note": "Skip an event whose ID was already seen, even if its replay has a different payload."
+    },
+    {
+      "line": 16,
+      "source": "        seen[id] = true",
+      "note": "Mark the first event with this ID as seen before adding its value."
+    },
+    {
+      "line": 17,
+      "source": "        totals[str(event[\"region\"])] += num(event[\"amount\"])",
+      "note": "Add the amount to the region's running total, defaulting to zero for its first event."
+    },
+    {
+      "line": 18,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 19,
+      "source": "    return totals",
+      "note": "Return a mapping from region name to total, including an empty object for no events."
+    },
+    {
+      "line": 20,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "114": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "import (",
+      "note": "Starts the list of standard-library packages this file needs."
+    },
+    {
+      "line": 4,
+      "source": "    \"strconv\"",
+      "note": "Imports conversion helpers to turn a number into a text key."
+    },
+    {
+      "line": 5,
+      "source": ")",
+      "note": "Ends the grouped import or expression."
+    },
+    {
+      "line": 7,
+      "source": "// The JSON decoder supplies numbers as float64.",
+      "note": "Explains why the numeric helper converts a decoded JSON number from float64."
+    },
+    {
+      "line": 8,
+      "source": "func num(v any) int { return int(v.(float64)) }",
+      "note": "Converts a JSON number (decoded as float64) to an integer for the whole-number calculations in this model."
+    },
+    {
+      "line": 9,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 10,
+      "source": "func arr(v any) []any { return v.([]any) }",
+      "note": "Converts a decoded JSON array to a slice so the solution can loop through its elements."
+    },
+    {
+      "line": 11,
+      "source": "func str(v any) string { return v.(string) }",
+      "note": "Asserts that a decoded value is a string so it can be used as a text key."
+    },
+    {
+      "line": 13,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 14,
+      "source": "    width := num(data[\"width\"])",
+      "note": "Read the fixed window width from the input."
+    },
+    {
+      "line": 15,
+      "source": "    seen := map[string]bool{}",
+      "note": "Track event IDs to avoid double-counting late or repeated deliveries."
+    },
+    {
+      "line": 16,
+      "source": "    totals := map[string]int{}",
+      "note": "Start a map from fixed time-window start to summed amount."
+    },
+    {
+      "line": 17,
+      "source": "    for _, raw := range arr(data[\"events\"]) {",
+      "note": "Process events in arrival order; the window is computed from event time, not arrival position."
+    },
+    {
+      "line": 18,
+      "source": "        event := obj(raw)",
+      "note": "Convert the raw event to a map."
+    },
+    {
+      "line": 19,
+      "source": "        id := str(event[\"id\"])",
+      "note": "Extract the unique event ID."
+    },
+    {
+      "line": 20,
+      "source": "        if seen[id] { continue }",
+      "note": "Skip already-seen IDs before aggregation."
+    },
+    {
+      "line": 21,
+      "source": "        seen[id] = true",
+      "note": "Mark this first event as seen."
+    },
+    {
+      "line": 22,
+      "source": "        window := num(event[\"time\"])/width*width",
+      "note": "Calculate the window start by flooring time divided by width and multiplying by width. For example, time 13 with width 10 belongs to the window starting at 10."
+    },
+    {
+      "line": 23,
+      "source": "        totals[strconv.Itoa(window)] += num(event[\"amount\"])",
+      "note": "Add the amount to that window's total using the window start as a string key, starting from zero for new windows."
+    },
+    {
+      "line": 24,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 25,
+      "source": "    return totals",
+      "note": "Return the window totals as an object, including an empty object for zero events."
+    },
+    {
+      "line": 26,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "115": [
+    {
+      "line": 1,
+      "source": "package main",
+      "note": "Makes this file part of the executable package used by the Go test runner."
+    },
+    {
+      "line": 3,
+      "source": "import (",
+      "note": "Starts the list of standard-library packages this file needs."
+    },
+    {
+      "line": 4,
+      "source": "    \"sort\"",
+      "note": "Imports sorting helpers to put values into a predictable order."
+    },
+    {
+      "line": 5,
+      "source": ")",
+      "note": "Ends the grouped import or expression."
+    },
+    {
+      "line": 7,
+      "source": "func obj(v any) map[string]any { return v.(map[string]any) }",
+      "note": "Converts a decoded JSON object to a map so the solution can read its named fields."
+    },
+    {
+      "line": 9,
+      "source": "func solve(data map[string]any) any {",
+      "note": "Defines solve with the input as a map of named fields. The return type any allows the result shape required by the exercise."
+    },
+    {
+      "line": 10,
+      "source": "    source, view := obj(data[\"source\"]), obj(data[\"view\"])",
+      "note": "Load the source and derived view maps."
+    },
+    {
+      "line": 11,
+      "source": "    missing, extra, changed := []string{}, []string{}, []string{}",
+      "note": "Initialize all three discrepancy lists together."
+    },
+    {
+      "line": 12,
+      "source": "    for id, price := range source {",
+      "note": "Loop through source entries with their IDs and prices."
+    },
+    {
+      "line": 13,
+      "source": "        if other, exists := view[id]; !exists {",
+      "note": "Check whether the view has this source ID, reading the corresponding price if it exists."
+    },
+    {
+      "line": 14,
+      "source": "            missing = append(missing, id)",
+      "note": "Append the ID missing from the view."
+    },
+    {
+      "line": 15,
+      "source": "        } else if price != other { changed = append(changed, id) }",
+      "note": "Append the ID when both maps contain it but the price differs."
+    },
+    {
+      "line": 16,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 17,
+      "source": "    for id := range view {",
+      "note": "Loop over the derived view's keys."
+    },
+    {
+      "line": 18,
+      "source": "        if _, exists := source[id]; !exists { extra = append(extra, id) }",
+      "note": "Append IDs absent from the source to extra. This catches unexpected records in the derived view."
+    },
+    {
+      "line": 19,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 20,
+      "source": "    sort.Strings(missing)",
+      "note": "Sort missing IDs for predictable output."
+    },
+    {
+      "line": 21,
+      "source": "    sort.Strings(extra)",
+      "note": "Sort extra IDs for predictable output."
+    },
+    {
+      "line": 22,
+      "source": "    sort.Strings(changed)",
+      "note": "Sort changed IDs for predictable output."
+    },
+    {
+      "line": 23,
+      "source": "    return map[string]any{\"missing\": missing, \"extra\": extra, \"changed\": changed}",
+      "note": "Return the three lists as the reconciliation report."
+    },
+    {
+      "line": 24,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ]
+}

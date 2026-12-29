@@ -1,0 +1,2422 @@
+{
+  "01": [
+    {
+      "line": 1,
+      "source": "function solve({ stock, requests }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const accepted = Math.min(stock, requests);",
+      "note": "Choose the smaller of stock and requests. Accepting more would oversell the stock; accepting more requests than arrive is impossible."
+    },
+    {
+      "line": 3,
+      "source": "  return {",
+      "note": "Start the result object that the tests expect."
+    },
+    {
+      "line": 4,
+      "source": "    accepted,",
+      "note": "Report how many requests were accepted."
+    },
+    {
+      "line": 5,
+      "source": "    rejected: requests - accepted,",
+      "note": "Subtract the accepted requests from total requests to count rejections."
+    },
+    {
+      "line": 6,
+      "source": "    remaining: stock - accepted,",
+      "note": "Subtract the accepted count from stock to calculate the stock left."
+    },
+    {
+      "line": 7,
+      "source": "  };",
+      "note": "Closes the returned object containing the fields required by the exercise contract."
+    },
+    {
+      "line": 8,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "02": [
+    {
+      "line": 1,
+      "source": "function solve({ balance, withdrawals }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const approved = [];",
+      "note": "Start an empty list for approval decisions, in request order."
+    },
+    {
+      "line": 3,
+      "source": "  for (const amount of withdrawals) {",
+      "note": "Process each withdrawal sequentially so the next request sees the updated balance."
+    },
+    {
+      "line": 4,
+      "source": "    const enough = balance >= amount;",
+      "note": "Check whether the current balance covers the withdrawal; store the yes/no result."
+    },
+    {
+      "line": 5,
+      "source": "    if (enough) balance -= amount;",
+      "note": "Subtract the amount only for an approved withdrawal; declined requests leave money intact."
+    },
+    {
+      "line": 6,
+      "source": "    approved.push(enough);",
+      "note": "Append the approval decision, including false for a rejected withdrawal."
+    },
+    {
+      "line": 7,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 8,
+      "source": "  return { balance, approved };",
+      "note": "Return the final balance and all decisions so the caller can verify the invariant."
+    },
+    {
+      "line": 9,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "03": [
+    {
+      "line": 1,
+      "source": "function solve({ a, b, amount, fail }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const committed = !fail && a >= amount;",
+      "note": "Commit only when the failure flag is false and the sender has enough funds."
+    },
+    {
+      "line": 3,
+      "source": "  if (committed) {",
+      "note": "Guard both balance changes with the same commit decision, modelling an atomic transaction."
+    },
+    {
+      "line": 4,
+      "source": "    a -= amount;",
+      "note": "Debit the sender by the transfer amount."
+    },
+    {
+      "line": 5,
+      "source": "    b += amount;",
+      "note": "Credit the receiver by the same amount, preserving the total money."
+    },
+    {
+      "line": 6,
+      "source": "  }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 7,
+      "source": "  return { a, b, committed };",
+      "note": "Return both balances and the commit flag; a rejected transfer returns the original balances."
+    },
+    {
+      "line": 8,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "04": [
+    {
+      "line": 1,
+      "source": "function solve({ initial, commits, mode }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  return [",
+      "note": "Start the result array; it represents the values seen by the reader."
+    },
+    {
+      "line": 3,
+      "source": "    initial,",
+      "note": "Include the initial value before any commits."
+    },
+    {
+      "line": 4,
+      "source": "    ...commits.map((value) => (mode === \"repeatable_read\" ? initial : value)),",
+      "note": "Use map to create one read per commit. Repeatable read reuses the initial snapshot; read committed uses the new value. The spread copies those values into the result."
+    },
+    {
+      "line": 5,
+      "source": "  ];",
+      "note": "End the returned array."
+    },
+    {
+      "line": 6,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "05": [
+    {
+      "line": 1,
+      "source": "function solve({ operations }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const owners = new Map();",
+      "note": "Create a resource-to-worker map to track exclusive lock ownership."
+    },
+    {
+      "line": 3,
+      "source": "  const results = [];",
+      "note": "Create an empty result list, one entry per operation."
+    },
+    {
+      "line": 4,
+      "source": "  for (const { worker, action, resource } of operations) {",
+      "note": "Process lock and unlock operations in the given order."
+    },
+    {
+      "line": 5,
+      "source": "    if (action === \"lock\") {",
+      "note": "Check whether this is a lock request."
+    },
+    {
+      "line": 6,
+      "source": "      if (!owners.has(resource) || owners.get(resource) === worker) {",
+      "note": "A worker can acquire a free resource or reacquire its own lock; a different holder must block it."
+    },
+    {
+      "line": 7,
+      "source": "        owners.set(resource, worker);",
+      "note": "Record this worker as the current owner."
+    },
+    {
+      "line": 8,
+      "source": "        results.push(\"acquired\");",
+      "note": "Record a successful acquisition."
+    },
+    {
+      "line": 9,
+      "source": "      } else results.push(\"blocked\");",
+      "note": "Record blocked for a lock held by a different worker."
+    },
+    {
+      "line": 10,
+      "source": "    } else if (owners.get(resource) === worker) {",
+      "note": "For unlock requests, check that the requesting worker actually owns the lock."
+    },
+    {
+      "line": 11,
+      "source": "      owners.delete(resource);",
+      "note": "Remove the ownership entry, freeing the resource."
+    },
+    {
+      "line": 12,
+      "source": "      results.push(\"released\");",
+      "note": "Record a successful release."
+    },
+    {
+      "line": 13,
+      "source": "    } else results.push(\"not_owner\");",
+      "note": "Reject an unlock by anyone other than the owner."
+    },
+    {
+      "line": 14,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 15,
+      "source": "  return results;",
+      "note": "Return decisions in the original operation order."
+    },
+    {
+      "line": 16,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "06": [
+    {
+      "line": 1,
+      "source": "function solve({ value, version, edits }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const results = [];",
+      "note": "Start an empty list of success/failure results."
+    },
+    {
+      "line": 3,
+      "source": "  for (const edit of edits) {",
+      "note": "Process each attempted edit in order."
+    },
+    {
+      "line": 4,
+      "source": "    const matches = edit.expected === version;",
+      "note": "Compare the caller's expected version against the current version to detect stale edits."
+    },
+    {
+      "line": 5,
+      "source": "    if (matches) {",
+      "note": "Change state only if the versions match."
+    },
+    {
+      "line": 6,
+      "source": "      value = edit.value;",
+      "note": "Replace the value with the accepted edit."
+    },
+    {
+      "line": 7,
+      "source": "      version++;",
+      "note": "Increment the version so another caller using the old version cannot overwrite this edit."
+    },
+    {
+      "line": 8,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 9,
+      "source": "    results.push(matches);",
+      "note": "Record whether the edit was accepted, even when it was rejected."
+    },
+    {
+      "line": 10,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 11,
+      "source": "  return { value, version, results };",
+      "note": "Return the final value, version and ordered decisions."
+    },
+    {
+      "line": 12,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "07": [
+    {
+      "line": 1,
+      "source": "function solve({ balance, debits }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const seen = new Set();",
+      "note": "Create a set of processed IDs to detect retries."
+    },
+    {
+      "line": 3,
+      "source": "  const results = [];",
+      "note": "Start the result list for debit decisions."
+    },
+    {
+      "line": 4,
+      "source": "  for (const { id, amount } of debits) {",
+      "note": "Process each debit in arrival order."
+    },
+    {
+      "line": 5,
+      "source": "    if (seen.has(id)) {",
+      "note": "Check whether this ID has already been seen, even if it was declined last time."
+    },
+    {
+      "line": 6,
+      "source": "      results.push(\"duplicate\");",
+      "note": "Record duplicate rather than applying another debit."
+    },
+    {
+      "line": 7,
+      "source": "      continue;",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 8,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 9,
+      "source": "    seen.add(id);",
+      "note": "Mark every first request as seen before checking funds, so a declined ID cannot be retried as a new debit."
+    },
+    {
+      "line": 10,
+      "source": "    if (amount > 0 && amount <= balance) {",
+      "note": "Require both a positive amount and enough money; zero or negative amounts must not create money."
+    },
+    {
+      "line": 11,
+      "source": "      balance -= amount;",
+      "note": "Subtract the accepted amount from the current balance."
+    },
+    {
+      "line": 12,
+      "source": "      results.push(\"approved\");",
+      "note": "Record approved for this request."
+    },
+    {
+      "line": 13,
+      "source": "    } else results.push(\"declined\");",
+      "note": "Record declined; the balance stays unchanged."
+    },
+    {
+      "line": 14,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 15,
+      "source": "  return { balance, results };",
+      "note": "Return the remaining money and the result for every input debit."
+    },
+    {
+      "line": 16,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "08": [
+    {
+      "line": 1,
+      "source": "function solve({ rows, ids }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const index = new Map(rows.map((row) => [row.id, row.status]));",
+      "note": "Build an index from each unique row ID to its status. This lets later reads look up a key without scanning all rows."
+    },
+    {
+      "line": 3,
+      "source": "  return ids.map((id) => index.get(id) ?? null);",
+      "note": "Return one value for each requested ID, in order; missing entries become null."
+    },
+    {
+      "line": 4,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "09": [
+    {
+      "line": 1,
+      "source": "function solve({ ttl, reads }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const cache = new Map();",
+      "note": "Start the cache map, with one entry per key."
+    },
+    {
+      "line": 3,
+      "source": "  const values = [];",
+      "note": "Start a list of values returned by reads."
+    },
+    {
+      "line": 4,
+      "source": "  let hits = 0;",
+      "note": "Start the hit counter at zero."
+    },
+    {
+      "line": 5,
+      "source": "  for (const { time, key, db } of reads) {",
+      "note": "Process reads in time order."
+    },
+    {
+      "line": 6,
+      "source": "    const entry = cache.get(key);",
+      "note": "Retrieve the cached entry; a missing key must take the miss path."
+    },
+    {
+      "line": 7,
+      "source": "    if (entry && time < entry.expires) {",
+      "note": "A hit needs an existing entry AND a read time strictly before expiry; equality is already expired."
+    },
+    {
+      "line": 8,
+      "source": "      hits++;",
+      "note": "Increase the hit count for the valid cached entry."
+    },
+    {
+      "line": 9,
+      "source": "      values.push(entry.value);",
+      "note": "Append the cached value, not the database value, because the entry is still valid."
+    },
+    {
+      "line": 10,
+      "source": "    } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 11,
+      "source": "      cache.set(key, { value: db, expires: time + ttl });",
+      "note": "On a miss, save the database value with a fresh expiry of this time plus TTL. This also refreshes expired entries."
+    },
+    {
+      "line": 12,
+      "source": "      values.push(db);",
+      "note": "Append the database value for the miss."
+    },
+    {
+      "line": 13,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 14,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 15,
+      "source": "  return { values, hits };",
+      "note": "Return all observed values and the count of hits."
+    },
+    {
+      "line": 16,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "10": [
+    {
+      "line": 1,
+      "source": "function solve({ capacity, reads }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const cache = new Map();",
+      "note": "Start the cache in least-recently-used to most-recently-used order."
+    },
+    {
+      "line": 3,
+      "source": "  let hits = 0;",
+      "note": "Count cache hits, starting at zero."
+    },
+    {
+      "line": 4,
+      "source": "  for (const key of reads) {",
+      "note": "Process every requested key in order."
+    },
+    {
+      "line": 5,
+      "source": "    if (cache.has(key)) {",
+      "note": "Check if the key is already in the cache."
+    },
+    {
+      "line": 6,
+      "source": "      hits++;",
+      "note": "Increase hits only for a key present before this read."
+    },
+    {
+      "line": 7,
+      "source": "      cache.delete(key);",
+      "note": "Remove the old position of the key so it can become the most recently used."
+    },
+    {
+      "line": 8,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 9,
+      "source": "    cache.set(key, true);",
+      "note": "Insert the key at the end, making it most recently used."
+    },
+    {
+      "line": 10,
+      "source": "    if (cache.size > capacity) cache.delete(cache.keys().next().value);",
+      "note": "If the size exceeds capacity, remove the key at the front (the least recently used). Zero capacity therefore retains no key."
+    },
+    {
+      "line": 11,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 12,
+      "source": "  return { hits, cache: [...cache.keys()] };",
+      "note": "Return hits and the final cache keys in least-to-most-recent order."
+    },
+    {
+      "line": 13,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "11": [
+    {
+      "line": 1,
+      "source": "function solve({ last, writes }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  let value = null;",
+      "note": "There is no accepted value yet in this run; null represents that absence."
+    },
+    {
+      "line": 3,
+      "source": "  const accepted = [];",
+      "note": "Start a list for the acceptance decision of every write."
+    },
+    {
+      "line": 4,
+      "source": "  for (const write of writes) {",
+      "note": "Process writes in arrival order, which may differ from token order."
+    },
+    {
+      "line": 5,
+      "source": "    const fresh = write.token > last;",
+      "note": "A write is fresh only if its fencing token is strictly greater than the last accepted token. Equal and old tokens are rejected."
+    },
+    {
+      "line": 6,
+      "source": "    if (fresh) {",
+      "note": "Only a fresh write can change stored state."
+    },
+    {
+      "line": 7,
+      "source": "      last = write.token;",
+      "note": "Move the last accepted token forward."
+    },
+    {
+      "line": 8,
+      "source": "      value = write.value;",
+      "note": "Store the value belonging to the fresh token."
+    },
+    {
+      "line": 9,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 10,
+      "source": "    accepted.push(fresh);",
+      "note": "Record the boolean decision for this write."
+    },
+    {
+      "line": 11,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 12,
+      "source": "  return { last, value, accepted };",
+      "note": "Return the last token, last accepted value and all decisions to show stale writes did not overwrite state."
+    },
+    {
+      "line": 13,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "12": [
+    {
+      "line": 1,
+      "source": "function solve({ primary, replica, minVersion, reads }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  return reads.map((mode) =>",
+      "note": "Use map to produce a value for each read mode in order."
+    },
+    {
+      "line": 3,
+      "source": "    mode === \"session\" && replica.version >= minVersion",
+      "note": "Permit the replica only for a session read whose replica version meets the required minimum."
+    },
+    {
+      "line": 4,
+      "source": "      ? replica.value",
+      "note": "A sufficiently fresh replica can supply that read."
+    },
+    {
+      "line": 5,
+      "source": "      : primary.value,",
+      "note": "Use the primary for strong reads or when the replica is too far behind."
+    },
+    {
+      "line": 6,
+      "source": "  );",
+      "note": "End the map expression and return the list."
+    },
+    {
+      "line": 7,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "13": [
+    {
+      "line": 1,
+      "source": "function solve({ capacity, workers, ticks }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  let processed = 0,",
+      "note": "Start the processed-job counter at zero."
+    },
+    {
+      "line": 3,
+      "source": "    rejected = 0,",
+      "note": "Start the rejected-job counter at zero."
+    },
+    {
+      "line": 4,
+      "source": "    remaining = 0;",
+      "note": "Start with an empty queue."
+    },
+    {
+      "line": 5,
+      "source": "  for (const arrivals of ticks) {",
+      "note": "Process each tick's arrivals; the queue carries over between ticks."
+    },
+    {
+      "line": 6,
+      "source": "    const admitted = Math.min(arrivals, capacity - remaining);",
+      "note": "Admit only the smaller of new arrivals and remaining queue capacity."
+    },
+    {
+      "line": 7,
+      "source": "    rejected += arrivals - admitted;",
+      "note": "Count arrivals that could not fit as rejected, enforcing the capacity limit."
+    },
+    {
+      "line": 8,
+      "source": "    remaining += admitted;",
+      "note": "Add the admitted jobs to the queue."
+    },
+    {
+      "line": 9,
+      "source": "    const finished = Math.min(remaining, workers);",
+      "note": "Workers finish no more than the queued jobs or available worker capacity."
+    },
+    {
+      "line": 10,
+      "source": "    remaining -= finished;",
+      "note": "Remove the finished jobs from the queue to free space for the next tick."
+    },
+    {
+      "line": 11,
+      "source": "    processed += finished;",
+      "note": "Increase the completed-job total by the finished count."
+    },
+    {
+      "line": 12,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 13,
+      "source": "  return { processed, rejected, remaining };",
+      "note": "Return processed, rejected and still-queued jobs. These totals account for all arrivals."
+    },
+    {
+      "line": 14,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "14": [
+    {
+      "line": 1,
+      "source": "function solve({ deliveries }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const committed = new Set();",
+      "note": "Track the set of job IDs that have committed an effect."
+    },
+    {
+      "line": 3,
+      "source": "  const outcomes = [];",
+      "note": "Create a result list for the outcome of each delivery."
+    },
+    {
+      "line": 4,
+      "source": "  for (const job of deliveries) {",
+      "note": "Process deliveries in arrival order, including retries."
+    },
+    {
+      "line": 5,
+      "source": "    if (committed.has(job.id)) outcomes.push(\"duplicate_ack\");",
+      "note": "When an ID is committed already, acknowledge the duplicate without repeating the effect."
+    },
+    {
+      "line": 6,
+      "source": "    else if (job.crashBeforeCommit) outcomes.push(\"retry\");",
+      "note": "If a crash happens before commit, record retry; the effect must not be counted."
+    },
+    {
+      "line": 7,
+      "source": "    else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 8,
+      "source": "      committed.add(job.id);",
+      "note": "Record the ID as committed before considering acknowledgement. This models the durable effect."
+    },
+    {
+      "line": 9,
+      "source": "      outcomes.push(job.crashBeforeAck ? \"committed_unacked\" : \"committed_ack\");",
+      "note": "Record whether the commit was acknowledged or the worker crashed after commit but before ACK. Either way the effect exists."
+    },
+    {
+      "line": 10,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 11,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 12,
+      "source": "  return { effects: committed.size, outcomes };",
+      "note": "Return the distinct committed-effect count and the ordered outcomes."
+    },
+    {
+      "line": 13,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "15": [
+    {
+      "line": 1,
+      "source": "function solve({ base, cap, maxAttempts, outcomes }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  let attempts = 0,",
+      "note": "Count attempts made, starting at zero."
+    },
+    {
+      "line": 3,
+      "source": "    status = \"pending\";",
+      "note": "Mark the operation pending until a terminal outcome is known."
+    },
+    {
+      "line": 4,
+      "source": "  const delays = [];",
+      "note": "Start a list of delays scheduled between attempts."
+    },
+    {
+      "line": 5,
+      "source": "  for (const outcome of outcomes.slice(0, maxAttempts)) {",
+      "note": "Process no more outcomes than the attempt budget permits."
+    },
+    {
+      "line": 6,
+      "source": "    attempts++;",
+      "note": "Count the current attempt before deciding whether to retry."
+    },
+    {
+      "line": 7,
+      "source": "    if (outcome !== \"transient\") {",
+      "note": "Check for a non-transient result. Success and permanent errors must stop retrying."
+    },
+    {
+      "line": 8,
+      "source": "      status = outcome;",
+      "note": "Preserve the terminal outcome as the final status."
+    },
+    {
+      "line": 9,
+      "source": "      break;",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 10,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 11,
+      "source": "    if (attempts === maxAttempts) {",
+      "note": "If the current transient failure used the last permitted attempt, do not schedule another one."
+    },
+    {
+      "line": 12,
+      "source": "      status = \"dead_letter\";",
+      "note": "Set dead_letter to represent exhausted retry budget."
+    },
+    {
+      "line": 13,
+      "source": "      break;",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 14,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 15,
+      "source": "    delays.push(Math.min(cap, base * 2 ** (attempts - 1)));",
+      "note": "Calculate the exponential delay (base times 2 to the power of attempts minus one), capped at the configured maximum; record it for the next retry."
+    },
+    {
+      "line": 16,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 17,
+      "source": "  return { status, attempts, delays };",
+      "note": "Return the final status, attempts made and scheduled delays."
+    },
+    {
+      "line": 18,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "16": [
+    {
+      "line": 1,
+      "source": "function solve({ orders, attempts }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const pending = new Set(",
+      "note": "Start a set of pending outbox IDs."
+    },
+    {
+      "line": 3,
+      "source": "    orders.filter((order) => order.commit).map((order) => order.id),",
+      "note": "Keep only committed orders, then extract their IDs. Uncommitted orders must never emit events."
+    },
+    {
+      "line": 4,
+      "source": "  );",
+      "note": "Finish constructing the set of pending IDs."
+    },
+    {
+      "line": 5,
+      "source": "  const published = [];",
+      "note": "Start an ordered list of published events. Duplicates are allowed here because a publish can succeed before its mark fails."
+    },
+    {
+      "line": 6,
+      "source": "  for (const { id, publish, mark } of attempts) {",
+      "note": "Process publisher attempts in order."
+    },
+    {
+      "line": 7,
+      "source": "    if (!pending.has(id) || !publish) continue;",
+      "note": "Ignore attempts for an ID that is not pending, or attempts where publish fails. The row stays pending if not successfully published."
+    },
+    {
+      "line": 8,
+      "source": "    published.push(id);",
+      "note": "Record the successfully published ID, including a possible repeated publish."
+    },
+    {
+      "line": 9,
+      "source": "    if (mark) pending.delete(id);",
+      "note": "Remove the pending row only when the broker publish succeeded and the mark flag is true."
+    },
+    {
+      "line": 10,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 11,
+      "source": "  return { published, pending: [...pending] };",
+      "note": "Return the publish history and remaining unsent IDs in original order."
+    },
+    {
+      "line": 12,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "17": [
+    {
+      "line": 1,
+      "source": "function solve({ partitions, events }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const lanes = Array.from({ length: partitions }, () => []);",
+      "note": "Create a distinct empty list for each partition so adding events to one cannot change another."
+    },
+    {
+      "line": 3,
+      "source": "  for (const { key, value } of events) {",
+      "note": "Process every event in arrival order."
+    },
+    {
+      "line": 4,
+      "source": "    const index = ((key % partitions) + partitions) % partitions;",
+      "note": "Use the remainder of key divided by partition count to select a lane. The extra modulo keeps a negative key within valid nonnegative indexes."
+    },
+    {
+      "line": 5,
+      "source": "    lanes[index].push(value);",
+      "note": "Append the event value to its selected lane, preserving order in that lane."
+    },
+    {
+      "line": 6,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 7,
+      "source": "  return lanes;",
+      "note": "Return every lane, including empty ones."
+    },
+    {
+      "line": 8,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "18": [
+    {
+      "line": 1,
+      "source": "function solve({ requests }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const amounts = new Map();",
+      "note": "Create a map from idempotency key to the original amount."
+    },
+    {
+      "line": 3,
+      "source": "  let charges = 0;",
+      "note": "Start the total of actual charges at zero."
+    },
+    {
+      "line": 4,
+      "source": "  const results = [];",
+      "note": "Create an ordered list for request outcomes."
+    },
+    {
+      "line": 5,
+      "source": "  for (const { key, amount } of requests) {",
+      "note": "Process requests in arrival order."
+    },
+    {
+      "line": 6,
+      "source": "    if (amounts.has(key))",
+      "note": "Check whether the key has already been used. A retry must not charge money again."
+    },
+    {
+      "line": 7,
+      "source": "      results.push(amounts.get(key) === amount ? \"replayed\" : \"conflict\");",
+      "note": "Record replayed when the original amount matches, or conflict when the same key asks for a different amount."
+    },
+    {
+      "line": 8,
+      "source": "    else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 9,
+      "source": "      amounts.set(key, amount);",
+      "note": "Store the first amount so later requests can be compared."
+    },
+    {
+      "line": 10,
+      "source": "      charges += amount;",
+      "note": "Add the amount only for a new key. This prevents duplicate charges."
+    },
+    {
+      "line": 11,
+      "source": "      results.push(\"created\");",
+      "note": "Record created to distinguish a new purchase from a replay."
+    },
+    {
+      "line": 12,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 13,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 14,
+      "source": "  return { charges, results };",
+      "note": "Return the total amount actually charged and the decision for each request."
+    },
+    {
+      "line": 15,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "19": [
+    {
+      "line": 1,
+      "source": "function solve({ journals }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const accepted = [],",
+      "note": "Start a list of accepted journal IDs."
+    },
+    {
+      "line": 3,
+      "source": "    rejected = [];",
+      "note": "Start a list of rejected journal IDs."
+    },
+    {
+      "line": 4,
+      "source": "  for (const { id, postings } of journals) {",
+      "note": "Process every journal independently."
+    },
+    {
+      "line": 5,
+      "source": "    let valid = postings.length >= 2,",
+      "note": "Require at least two postings for a double-entry journal."
+    },
+    {
+      "line": 6,
+      "source": "      balance = 0;",
+      "note": "Start a net balance at zero for this journal."
+    },
+    {
+      "line": 7,
+      "source": "    for (const { side, amount } of postings) {",
+      "note": "Inspect each posting in the journal."
+    },
+    {
+      "line": 8,
+      "source": "      if (",
+      "note": "Begin the invalid-posting condition; any of the following tests can reject it."
+    },
+    {
+      "line": 9,
+      "source": "        !Number.isInteger(amount) ||",
+      "note": "Reject an amount that is not a whole number; the exercise uses integer money units."
+    },
+    {
+      "line": 10,
+      "source": "        amount <= 0 ||",
+      "note": "Reject zero or negative amounts."
+    },
+    {
+      "line": 11,
+      "source": "        ![\"debit\", \"credit\"].includes(side)",
+      "note": "Reject unrecognized sides; only debit and credit are allowed."
+    },
+    {
+      "line": 12,
+      "source": "      ) {",
+      "note": "Finish the condition and enter the invalid-posting path if any check failed."
+    },
+    {
+      "line": 13,
+      "source": "        valid = false;",
+      "note": "Mark the entire journal invalid, rather than accepting a partial journal."
+    },
+    {
+      "line": 14,
+      "source": "        break;",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 15,
+      "source": "      }",
+      "note": "Ends the current block or object."
+    },
+    {
+      "line": 16,
+      "source": "      balance += side === \"debit\" ? amount : -amount;",
+      "note": "Add debit amounts and subtract credits; a balanced journal has a net of zero."
+    },
+    {
+      "line": 17,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 18,
+      "source": "    (valid && balance === 0 ? accepted : rejected).push(id);",
+      "note": "Accept only valid journals whose net is zero; append the ID to the appropriate list."
+    },
+    {
+      "line": 19,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 20,
+      "source": "  return { accepted, rejected };",
+      "note": "Return both lists of journal IDs."
+    },
+    {
+      "line": 21,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "20": [
+    {
+      "line": 1,
+      "source": "function solve({ events }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const payments = new Map();",
+      "note": "Create a map from payment ID to its current status."
+    },
+    {
+      "line": 3,
+      "source": "  for (const { id, kind } of events) {",
+      "note": "Process each payment event in order."
+    },
+    {
+      "line": 4,
+      "source": "    if (kind === \"submit\" && !payments.has(id)) payments.set(id, \"pending\");",
+      "note": "Only a first submit may create a pending payment; repeated submit must not reset a terminal result."
+    },
+    {
+      "line": 5,
+      "source": "    if (payments.get(id) === \"pending\") {",
+      "note": "Only pending payments can transition to a terminal state. Unknown IDs and already-settled payments cannot change."
+    },
+    {
+      "line": 6,
+      "source": "      if (kind === \"success\") payments.set(id, \"succeeded\");",
+      "note": "A success event for a pending payment records succeeded."
+    },
+    {
+      "line": 7,
+      "source": "      if (kind === \"failure\") payments.set(id, \"failed\");",
+      "note": "A failure event for a pending payment records failed. A timeout does not match either branch, so it leaves the payment pending."
+    },
+    {
+      "line": 8,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 9,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 10,
+      "source": "  return Object.fromEntries(payments);",
+      "note": "Return an object mapping every known payment ID to its final status."
+    },
+    {
+      "line": 11,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "21": [
+    {
+      "line": 1,
+      "source": "function solve({ events }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const seen = new Set(),",
+      "note": "Track processed event IDs, independently from payment IDs."
+    },
+    {
+      "line": 3,
+      "source": "    latest = new Map();",
+      "note": "Store the newest known event for each payment."
+    },
+    {
+      "line": 4,
+      "source": "  for (const item of events) {",
+      "note": "Process events in delivery order, which may differ from version order."
+    },
+    {
+      "line": 5,
+      "source": "    if (seen.has(item.event)) continue;",
+      "note": "Check for a repeated event ID and skip it rather than applying it twice."
+    },
+    {
+      "line": 6,
+      "source": "    seen.add(item.event);",
+      "note": "Mark the event ID as seen, even when its version turns out to be stale."
+    },
+    {
+      "line": 7,
+      "source": "    if (",
+      "note": "Begin the condition for replacing a stored payment record."
+    },
+    {
+      "line": 8,
+      "source": "      !latest.has(item.payment) ||",
+      "note": "Accept the first event for a payment because no prior version exists."
+    },
+    {
+      "line": 9,
+      "source": "      item.version > latest.get(item.payment).version",
+      "note": "Otherwise accept only a strictly higher version; old or equal versions must not overwrite newer state."
+    },
+    {
+      "line": 10,
+      "source": "    )",
+      "note": "Ends the grouped import or expression."
+    },
+    {
+      "line": 11,
+      "source": "      latest.set(item.payment, item);",
+      "note": "Save the newest event for this payment, including its version and status."
+    },
+    {
+      "line": 12,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 13,
+      "source": "  return Object.fromEntries([...latest].map(([id, item]) => [id, item.status]));",
+      "note": "Return a plain object of payment IDs and statuses; internal version information is not part of the output contract."
+    },
+    {
+      "line": 14,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "22": [
+    {
+      "line": 1,
+      "source": "function solve({ ttl, actions }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  let soldTo = null,",
+      "note": "The seat starts unsold; no buyer has purchased it."
+    },
+    {
+      "line": 3,
+      "source": "    owner = null,",
+      "note": "There is no active hold owner initially."
+    },
+    {
+      "line": 4,
+      "source": "    expires = 0;",
+      "note": "Set an initial expiry value. It is ignored until a holder exists."
+    },
+    {
+      "line": 5,
+      "source": "  const outcomes = [];",
+      "note": "Start a list for action outcomes."
+    },
+    {
+      "line": 6,
+      "source": "  for (const { time, buyer, kind } of actions) {",
+      "note": "Process actions in time order; the reservation state persists between them."
+    },
+    {
+      "line": 7,
+      "source": "    const active = owner !== null && time < expires;",
+      "note": "Determine whether a hold currently exists and the current time is strictly before its expiry."
+    },
+    {
+      "line": 8,
+      "source": "    if (kind === \"hold\") {",
+      "note": "Choose the path for a reservation hold request."
+    },
+    {
+      "line": 9,
+      "source": "      if (soldTo === null && !active) {",
+      "note": "A new hold is allowed only when the seat has not sold and there is no live hold."
+    },
+    {
+      "line": 10,
+      "source": "        owner = buyer;",
+      "note": "Record the buyer as the hold owner."
+    },
+    {
+      "line": 11,
+      "source": "        expires = time + ttl;",
+      "note": "Set the expiry to the current time plus TTL."
+    },
+    {
+      "line": 12,
+      "source": "        outcomes.push(\"held\");",
+      "note": "Record that this buyer acquired a hold."
+    },
+    {
+      "line": 13,
+      "source": "      } else outcomes.push(\"unavailable\");",
+      "note": "Reject the hold if another valid hold exists or the seat is sold."
+    },
+    {
+      "line": 14,
+      "source": "    } else if (soldTo === null && active && owner === buyer) {",
+      "note": "Confirm a sale only when still unsold, the hold is active, and the payer is its owner."
+    },
+    {
+      "line": 15,
+      "source": "      soldTo = buyer;",
+      "note": "Set the final buyer; later requests cannot book the seat again."
+    },
+    {
+      "line": 16,
+      "source": "      outcomes.push(\"booked\");",
+      "note": "Record successful booking."
+    },
+    {
+      "line": 17,
+      "source": "    } else outcomes.push(\"compensate\");",
+      "note": "Record compensate when a confirmation cannot be fulfilled; the payment must be handled separately."
+    },
+    {
+      "line": 18,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 19,
+      "source": "  return { soldTo, outcomes };",
+      "note": "Return the final buyer (or null when unsold) and each action's outcome."
+    },
+    {
+      "line": 20,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "23": [
+    {
+      "line": 1,
+      "source": "function solve({ nodes, reachable }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  return reachable.map((count) => count > nodes / 2);",
+      "note": "For every reachability count, return true only if it exceeds half the configured node count. Half is not a majority; the rule keeps disjoint minorities from qualifying."
+    },
+    {
+      "line": 3,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "24": [
+    {
+      "line": 1,
+      "source": "function solve({ nodes, term, proposals }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  return proposals",
+      "note": "Start with the proposal list."
+    },
+    {
+      "line": 3,
+      "source": "    .filter((p) => p.term === term && p.acknowledgements > nodes / 2)",
+      "note": "Filter out stale or future terms and proposals without acknowledgements from a strict majority."
+    },
+    {
+      "line": 4,
+      "source": "    .map((p) => p.value);",
+      "note": "Extract only the accepted proposal values and return them in input order."
+    },
+    {
+      "line": 5,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "25": [
+    {
+      "line": 1,
+      "source": "function solve({ latencies, duration }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const sorted = [...latencies].sort((a, b) => a - b);",
+      "note": "Copy and sort completed-request latencies numerically. The order is necessary to find percentile ranks rather than averages."
+    },
+    {
+      "line": 3,
+      "source": "  function percentile(p) {",
+      "note": "Define a helper that takes a percentile as a fraction, avoiding three copies of the rank formula."
+    },
+    {
+      "line": 4,
+      "source": "    return sorted.length ? sorted[Math.ceil(p * sorted.length) - 1] : null;",
+      "note": "Use nearest rank: round p times count up, subtract one for zero-based indexing, and return null if no requests completed."
+    },
+    {
+      "line": 5,
+      "source": "  }",
+      "note": "Ends this helper function. The rest of solve can call it to reuse the logic."
+    },
+    {
+      "line": 6,
+      "source": "  return {",
+      "note": "Start the result object expected by the tests."
+    },
+    {
+      "line": 7,
+      "source": "    p50: percentile(0.5),",
+      "note": "Calculate the median using the 50th-percentile nearest rank."
+    },
+    {
+      "line": 8,
+      "source": "    p95: percentile(0.95),",
+      "note": "Calculate the 95th percentile to show slower requests."
+    },
+    {
+      "line": 9,
+      "source": "    p99: percentile(0.99),",
+      "note": "Calculate the 99th percentile to expose the tail."
+    },
+    {
+      "line": 10,
+      "source": "    throughput: sorted.length / duration,",
+      "note": "Divide the number of completed requests by duration in seconds to measure throughput."
+    },
+    {
+      "line": 11,
+      "source": "  };",
+      "note": "Closes the returned object containing the fields required by the exercise contract."
+    },
+    {
+      "line": 12,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "26": [
+    {
+      "line": 1,
+      "source": "function solve({ threshold, cooldown, calls }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  let failures = 0,",
+      "note": "Start the consecutive-failure count at zero."
+    },
+    {
+      "line": 3,
+      "source": "    open = false,",
+      "note": "Start with the circuit closed, so calls can proceed."
+    },
+    {
+      "line": 4,
+      "source": "    until = 0;",
+      "note": "Initialize the deadline. It matters only when the circuit opens."
+    },
+    {
+      "line": 5,
+      "source": "  const outcomes = [];",
+      "note": "Start an outcome list for every call."
+    },
+    {
+      "line": 6,
+      "source": "  for (const { time, ok } of calls) {",
+      "note": "Process calls in time order."
+    },
+    {
+      "line": 7,
+      "source": "    if (open && time < until) {",
+      "note": "While the circuit is open and the cooldown has not elapsed, block the call without checking its upstream outcome."
+    },
+    {
+      "line": 8,
+      "source": "      outcomes.push(\"blocked\");",
+      "note": "Record blocked; this request does not reach the failing service."
+    },
+    {
+      "line": 9,
+      "source": "      continue;",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 10,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 11,
+      "source": "    outcomes.push(ok ? \"ok\" : \"failed\");",
+      "note": "Record the actual success or failure for a call that is allowed through."
+    },
+    {
+      "line": 12,
+      "source": "    if (ok) {",
+      "note": "Check whether this call succeeded."
+    },
+    {
+      "line": 13,
+      "source": "      failures = 0;",
+      "note": "Clear the consecutive-failure counter after success."
+    },
+    {
+      "line": 14,
+      "source": "      open = false;",
+      "note": "Close the circuit after success, including a successful probe after cooldown."
+    },
+    {
+      "line": 15,
+      "source": "    } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 16,
+      "source": "      failures++;",
+      "note": "Count another consecutive failed call."
+    },
+    {
+      "line": 17,
+      "source": "      if (open || failures >= threshold) {",
+      "note": "Open after reaching the threshold, or reopen immediately when a probe of an already-open circuit fails."
+    },
+    {
+      "line": 18,
+      "source": "        open = true;",
+      "note": "Set the circuit to open."
+    },
+    {
+      "line": 19,
+      "source": "        until = time + cooldown;",
+      "note": "Start a new cooldown from the current failed call."
+    },
+    {
+      "line": 20,
+      "source": "      }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 21,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 22,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 23,
+      "source": "  return { outcomes, state: open ? \"open\" : \"closed\" };",
+      "note": "Return all call outcomes and the current circuit state, independent of whether its deadline has elapsed."
+    },
+    {
+      "line": 24,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "27": [
+    {
+      "line": 1,
+      "source": "function solve({ provider, ledger }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  return [...new Set([...Object.keys(provider), ...Object.keys(ledger)])]",
+      "note": "Combine IDs from both systems and use a set to remove duplicates; otherwise IDs from just one side might be missed."
+    },
+    {
+      "line": 3,
+      "source": "    .filter(",
+      "note": "Start filtering the union to keep only discrepancies."
+    },
+    {
+      "line": 4,
+      "source": "      (id) =>",
+      "note": "For each ID, evaluate whether one of the following conditions is true."
+    },
+    {
+      "line": 5,
+      "source": "        !Object.hasOwn(provider, id) ||",
+      "note": "Flag an ID missing from the provider."
+    },
+    {
+      "line": 6,
+      "source": "        !Object.hasOwn(ledger, id) ||",
+      "note": "Flag an ID missing from the ledger."
+    },
+    {
+      "line": 7,
+      "source": "        provider[id] !== ledger[id],",
+      "note": "Flag an ID whose recorded statuses disagree."
+    },
+    {
+      "line": 8,
+      "source": "    )",
+      "note": "Ends the grouped import or expression."
+    },
+    {
+      "line": 9,
+      "source": "    .sort();",
+      "note": "Sort discrepancies so the output order is predictable."
+    },
+    {
+      "line": 10,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "28": [
+    {
+      "line": 1,
+      "source": "function solve({ ttl, events }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  let soldTo = null,",
+      "note": "Initialize the final buyer to null because the seat is unsold."
+    },
+    {
+      "line": 3,
+      "source": "    owner = null,",
+      "note": "Initialize the current hold owner to null."
+    },
+    {
+      "line": 4,
+      "source": "    expires = 0;",
+      "note": "Start with no meaningful expiry until a hold is accepted."
+    },
+    {
+      "line": 5,
+      "source": "  const holds = new Set(),",
+      "note": "Track hold request IDs, including rejected holds, to prevent repeat hold requests from being evaluated twice."
+    },
+    {
+      "line": 6,
+      "source": "    payments = new Set(),",
+      "note": "Track payment IDs separately so each paid event is acted on at most once."
+    },
+    {
+      "line": 7,
+      "source": "    compensations = [],",
+      "note": "Start a list of payments requiring compensation."
+    },
+    {
+      "line": 8,
+      "source": "    outcomes = [];",
+      "note": "Start a list of outcomes in event order."
+    },
+    {
+      "line": 9,
+      "source": "  for (const { time, id, kind } of events) {",
+      "note": "Process events in arrival time order; preserve reservation state across events."
+    },
+    {
+      "line": 10,
+      "source": "    const active = owner !== null && time < expires;",
+      "note": "Compute whether there is an unexpired hold. At its exact expiry, a hold is no longer valid."
+    },
+    {
+      "line": 11,
+      "source": "    if (kind === \"timeout\") {",
+      "note": "Check if this event reports a timeout."
+    },
+    {
+      "line": 12,
+      "source": "      outcomes.push(\"pending\");",
+      "note": "Record pending because a timeout does not prove a payment failed; it does not change seat or payment state."
+    },
+    {
+      "line": 13,
+      "source": "      continue;",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 14,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 15,
+      "source": "    const seen = kind === \"hold\" ? holds : payments;",
+      "note": "Select the correct deduplication set based on event type; hold and paid IDs can match without being duplicate events."
+    },
+    {
+      "line": 16,
+      "source": "    if (seen.has(id)) {",
+      "note": "Check if this ID has already processed this kind of event."
+    },
+    {
+      "line": 17,
+      "source": "      outcomes.push(\"duplicate\");",
+      "note": "Record duplicate without changing state or compensating twice."
+    },
+    {
+      "line": 18,
+      "source": "      continue;",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 19,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 20,
+      "source": "    seen.add(id);",
+      "note": "Mark this event as processed before the result, even if its hold or payment cannot succeed."
+    },
+    {
+      "line": 21,
+      "source": "    if (kind === \"hold\") {",
+      "note": "Select the hold request path."
+    },
+    {
+      "line": 22,
+      "source": "      if (soldTo === null && !active) {",
+      "note": "Allow a new hold only if the seat is unsold and no current hold is active."
+    },
+    {
+      "line": 23,
+      "source": "        owner = id;",
+      "note": "Record this purchase as the current hold owner."
+    },
+    {
+      "line": 24,
+      "source": "        expires = time + ttl;",
+      "note": "Set the hold expiry to event time plus TTL."
+    },
+    {
+      "line": 25,
+      "source": "        outcomes.push(\"held\");",
+      "note": "Record held to show the reservation succeeded."
+    },
+    {
+      "line": 26,
+      "source": "      } else outcomes.push(\"unavailable\");",
+      "note": "Reject the hold if the seat is unavailable."
+    },
+    {
+      "line": 27,
+      "source": "    } else if (soldTo === null && active && owner === id) {",
+      "note": "A paid event can book only when unsold, the hold is still active and it belongs to this purchase ID."
+    },
+    {
+      "line": 28,
+      "source": "      soldTo = id;",
+      "note": "Record the purchaser as the final owner. Future payments cannot book the seat again."
+    },
+    {
+      "line": 29,
+      "source": "      outcomes.push(\"booked\");",
+      "note": "Record booked for a successful payment-to-reservation match."
+    },
+    {
+      "line": 30,
+      "source": "    } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 31,
+      "source": "      compensations.push(id);",
+      "note": "Add the paid ID to the compensation list. It cannot book, so payment must be handled separately."
+    },
+    {
+      "line": 32,
+      "source": "      outcomes.push(\"compensate\");",
+      "note": "Record compensate for this event instead of selling the seat."
+    },
+    {
+      "line": 33,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 34,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 35,
+      "source": "  return { soldTo, compensations, outcomes };",
+      "note": "Return final buyer, distinct compensation IDs and ordered event outcomes."
+    },
+    {
+      "line": 36,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "104": [
+    {
+      "line": 1,
+      "source": "function solve({ target, edges }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const incoming = new Set(),",
+      "note": "Create a set of distinct dependency sources that point to the target."
+    },
+    {
+      "line": 3,
+      "source": "    outgoing = new Set();",
+      "note": "Create a separate set of distinct destinations that the target points to."
+    },
+    {
+      "line": 4,
+      "source": "  for (const [from, to] of edges) {",
+      "note": "Iterate through edges, each of which has a source and destination."
+    },
+    {
+      "line": 5,
+      "source": "    if (from === to) continue;",
+      "note": "Ignore self-edges because a node depending on itself is excluded from these counts."
+    },
+    {
+      "line": 6,
+      "source": "    if (to === target) incoming.add(from);",
+      "note": "If the destination is the target, record the source in the incoming set. Repeated edges count only once."
+    },
+    {
+      "line": 7,
+      "source": "    if (from === target) outgoing.add(to);",
+      "note": "If the source is the target, record the destination in the outgoing set. Repeated edges count only once."
+    },
+    {
+      "line": 8,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 9,
+      "source": "  return { incoming: incoming.size, outgoing: outgoing.size };",
+      "note": "Return the sizes of the two sets as the incoming and outgoing dependency counts."
+    },
+    {
+      "line": 10,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "105": [
+    {
+      "line": 1,
+      "source": "function solve({ edges }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const graph = new Map(),",
+      "note": "Build an adjacency map so each node can quickly find the nodes it points to."
+    },
+    {
+      "line": 3,
+      "source": "    visiting = new Set(),",
+      "note": "Track nodes on the current traversal path. Revisiting one of these proves a cycle."
+    },
+    {
+      "line": 4,
+      "source": "    done = new Set();",
+      "note": "Track fully explored nodes separately. Revisiting them alone is not a cycle."
+    },
+    {
+      "line": 5,
+      "source": "  for (const [from, to] of edges) {",
+      "note": "Process each directed edge to build the graph."
+    },
+    {
+      "line": 6,
+      "source": "    if (!graph.has(from)) graph.set(from, []);",
+      "note": "Initialize the outgoing-neighbor list if its source is not in the graph yet."
+    },
+    {
+      "line": 7,
+      "source": "    graph.get(from).push(to);",
+      "note": "Append the destination to the source's outgoing neighbors."
+    },
+    {
+      "line": 8,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 9,
+      "source": "  function cycle(node) {",
+      "note": "Define a recursive cycle-check function for a starting node."
+    },
+    {
+      "line": 10,
+      "source": "    if (visiting.has(node)) return true;",
+      "note": "Return true when the node is already on the current path, including a self-edge."
+    },
+    {
+      "line": 11,
+      "source": "    if (done.has(node)) return false;",
+      "note": "Return false when the node is fully explored; no cycle was found in its subtree."
+    },
+    {
+      "line": 12,
+      "source": "    visiting.add(node);",
+      "note": "Mark this node as belonging to the current recursive path."
+    },
+    {
+      "line": 13,
+      "source": "    for (const next of graph.get(node) ?? []) if (cycle(next)) return true;",
+      "note": "Follow each outgoing neighbor recursively. Return true if any neighbor leads back to the active path."
+    },
+    {
+      "line": 14,
+      "source": "    visiting.delete(node);",
+      "note": "Remove the node from the active path when all its outgoing edges are explored."
+    },
+    {
+      "line": 15,
+      "source": "    done.add(node);",
+      "note": "Mark the node fully explored so shared dependencies are not searched repeatedly."
+    },
+    {
+      "line": 16,
+      "source": "    return false;",
+      "note": "Return false because this traversal found no cycle."
+    },
+    {
+      "line": 17,
+      "source": "  }",
+      "note": "Ends this helper function. The rest of solve can call it to reuse the logic."
+    },
+    {
+      "line": 18,
+      "source": "  return [...graph.keys()].some(cycle);",
+      "note": "Check all graph starting nodes, including disconnected components. Return true if any traversal finds a cycle."
+    },
+    {
+      "line": 19,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "106": [
+    {
+      "line": 1,
+      "source": "function solve({ subtotal, discount, fee }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  if (subtotal < 0 || fee < 0 || discount < 0 || discount > 100)",
+      "note": "Validate nonnegative subtotal and fee, and a discount between zero and 100 percent."
+    },
+    {
+      "line": 3,
+      "source": "    return { error: \"invalid\" };",
+      "note": "Return the invalid error before doing any arithmetic if validation fails."
+    },
+    {
+      "line": 4,
+      "source": "  return { total: subtotal - Math.floor((subtotal * discount) / 100) + fee };",
+      "note": "Calculate the discount as subtotal times percentage divided by 100, round it down to a whole unit, subtract it, then add the fee. Return the total."
+    },
+    {
+      "line": 5,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "107": [
+    {
+      "line": 1,
+      "source": "function solve({ tags, blocked }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const excluded = new Set(blocked),",
+      "note": "Build a set of blocked tags for direct lookups after normalization."
+    },
+    {
+      "line": 3,
+      "source": "    seen = new Set();",
+      "note": "Track tags already accepted so variants that normalize to the same text count only once."
+    },
+    {
+      "line": 4,
+      "source": "  for (const raw of tags) {",
+      "note": "Process tags in their original order."
+    },
+    {
+      "line": 5,
+      "source": "    const tag = raw.trim().toLowerCase();",
+      "note": "Trim whitespace and convert to lowercase before checking the block list or duplicates."
+    },
+    {
+      "line": 6,
+      "source": "    if (tag && !excluded.has(tag)) seen.add(tag);",
+      "note": "Keep only non-empty, nonblocked normalized tags. The JavaScript Set also removes duplicates and preserves first insertion order."
+    },
+    {
+      "line": 7,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 8,
+      "source": "  return [...seen];",
+      "note": "Convert the set to an ordered array of unique valid tags."
+    },
+    {
+      "line": 9,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "108": [
+    {
+      "line": 1,
+      "source": "function solve(data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 2,
+      "source": "  if (data.version === 1) return { amountMinor: data.amount, currency: \"NGN\" };",
+      "note": "Detect version 1 and normalize its legacy amount field into amountMinor, supplying NGN as the exercise's default currency."
+    },
+    {
+      "line": 3,
+      "source": "  if (data.version === 2)",
+      "note": "Check whether the input follows version 2."
+    },
+    {
+      "line": 4,
+      "source": "    return { amountMinor: data.amountMinor, currency: data.currency };",
+      "note": "Return the version 2 amountMinor and currency fields in the shared output shape."
+    },
+    {
+      "line": 5,
+      "source": "  return { error: \"unsupported\" };",
+      "note": "Reject any unknown version rather than guessing how to interpret money fields."
+    },
+    {
+      "line": 6,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "109": [
+    {
+      "line": 1,
+      "source": "function solve({ key, ranges }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const matches = ranges.filter((r) => r.start <= key && key < r.end);",
+      "note": "Select every range whose start is at or below the key and whose end is strictly above it. The upper boundary belongs to the next range."
+    },
+    {
+      "line": 3,
+      "source": "  return matches.length === 1 ? matches[0].owner : null;",
+      "note": "Return the owner only if exactly one range matches. Zero matches indicate a gap; multiple matches indicate overlap. Both return null."
+    },
+    {
+      "line": 4,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "110": [
+    {
+      "line": 1,
+      "source": "function solve({ key, runs }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  for (const run of runs) {",
+      "note": "Loop through runs in the supplied newest-to-oldest order; newer entries override older ones."
+    },
+    {
+      "line": 3,
+      "source": "    for (const record of run) if (record.key === key) return record.value;",
+      "note": "Search the records in this run and immediately return the matching value. Returning null here is important because it is a deletion marker, not permission to read older data."
+    },
+    {
+      "line": 4,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 5,
+      "source": "  return null;",
+      "note": "Return null only after all runs lack the key."
+    },
+    {
+      "line": 6,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "111": [
+    {
+      "line": 1,
+      "source": "function solve({ start, events }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  let clock = start;",
+      "note": "Start the logical clock at the requested initial value."
+    },
+    {
+      "line": 3,
+      "source": "  return events.map((event) => {",
+      "note": "Produce one updated clock value per event in order."
+    },
+    {
+      "line": 4,
+      "source": "    if (event.type === \"receive\") clock = Math.max(clock, event.time);",
+      "note": "On receive, use the larger of the local and received clock values; the next increment will put the event after both."
+    },
+    {
+      "line": 5,
+      "source": "    return ++clock;",
+      "note": "Increase the clock by one and use the new value for this event."
+    },
+    {
+      "line": 6,
+      "source": "  });",
+      "note": "Finish the mapping and return the clock history."
+    },
+    {
+      "line": 7,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "112": [
+    {
+      "line": 1,
+      "source": "function solve({ onCall, leaves }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const remaining = new Set(onCall);",
+      "note": "Make an ordered membership set from doctors currently on call."
+    },
+    {
+      "line": 3,
+      "source": "  for (const id of leaves) if (remaining.size > 1) remaining.delete(id);",
+      "note": "Process each leave request. Remove its ID only when more than one doctor remains; deleting an absent ID has no effect."
+    },
+    {
+      "line": 4,
+      "source": "  return [...remaining];",
+      "note": "Return remaining IDs in original order, preserving the at-least-one-doctor invariant."
+    },
+    {
+      "line": 5,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "113": [
+    {
+      "line": 1,
+      "source": "function solve({ events }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const seen = new Set(),",
+      "note": "Track seen event IDs so a replay does not add to the total twice."
+    },
+    {
+      "line": 3,
+      "source": "    totals = new Map();",
+      "note": "Start a map of running integer sums by region."
+    },
+    {
+      "line": 4,
+      "source": "  for (const { id, region, amount } of events) {",
+      "note": "Process events in input order."
+    },
+    {
+      "line": 5,
+      "source": "    if (seen.has(id)) continue;",
+      "note": "Skip an event whose ID was already seen, even if its replay has a different payload."
+    },
+    {
+      "line": 6,
+      "source": "    seen.add(id);",
+      "note": "Mark the first event with this ID as seen before adding its value."
+    },
+    {
+      "line": 7,
+      "source": "    totals.set(region, (totals.get(region) ?? 0) + amount);",
+      "note": "Add the amount to the region's running total, defaulting to zero for its first event."
+    },
+    {
+      "line": 8,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 9,
+      "source": "  return Object.fromEntries(totals);",
+      "note": "Return a mapping from region name to total, including an empty object for no events."
+    },
+    {
+      "line": 10,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "114": [
+    {
+      "line": 1,
+      "source": "function solve({ width, events }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const seen = new Set(),",
+      "note": "Track event IDs to avoid double-counting late or repeated deliveries."
+    },
+    {
+      "line": 3,
+      "source": "    totals = new Map();",
+      "note": "Start a map from fixed time-window start to summed amount."
+    },
+    {
+      "line": 4,
+      "source": "  for (const { id, time, amount } of events) {",
+      "note": "Process events in arrival order; the window is computed from event time, not arrival position."
+    },
+    {
+      "line": 5,
+      "source": "    if (seen.has(id)) continue;",
+      "note": "Skip already-seen IDs before aggregation."
+    },
+    {
+      "line": 6,
+      "source": "    seen.add(id);",
+      "note": "Mark this first event as seen."
+    },
+    {
+      "line": 7,
+      "source": "    const window = Math.floor(time / width) * width;",
+      "note": "Calculate the window start by flooring time divided by width and multiplying by width. For example, time 13 with width 10 belongs to the window starting at 10."
+    },
+    {
+      "line": 8,
+      "source": "    totals.set(String(window), (totals.get(String(window)) ?? 0) + amount);",
+      "note": "Add the amount to that window's total using the window start as a string key, starting from zero for new windows."
+    },
+    {
+      "line": 9,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 10,
+      "source": "  return Object.fromEntries(totals);",
+      "note": "Return the window totals as an object, including an empty object for zero events."
+    },
+    {
+      "line": 11,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "115": [
+    {
+      "line": 1,
+      "source": "function solve({ source, view }) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The braces in the parameter unpack the named input fields."
+    },
+    {
+      "line": 2,
+      "source": "  const missing = [],",
+      "note": "Start the list of IDs found only in the source of truth."
+    },
+    {
+      "line": 3,
+      "source": "    extra = [],",
+      "note": "Start the list of IDs found only in the derived view."
+    },
+    {
+      "line": 4,
+      "source": "    changed = [];",
+      "note": "Start the list of IDs present in both but with different prices."
+    },
+    {
+      "line": 5,
+      "source": "  for (const id of Object.keys(source).sort()) {",
+      "note": "Process source IDs in sorted order so missing and changed results have deterministic ordering."
+    },
+    {
+      "line": 6,
+      "source": "    if (!Object.hasOwn(view, id)) missing.push(id);",
+      "note": "If the view lacks this source ID, append it to missing."
+    },
+    {
+      "line": 7,
+      "source": "    else if (source[id] !== view[id]) changed.push(id);",
+      "note": "Otherwise detect a different price and append the ID to changed."
+    },
+    {
+      "line": 8,
+      "source": "  }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 9,
+      "source": "  for (const id of Object.keys(view).sort())",
+      "note": "Process view IDs in sorted order."
+    },
+    {
+      "line": 10,
+      "source": "    if (!Object.hasOwn(source, id)) extra.push(id);",
+      "note": "Append IDs absent from the source to extra. This catches unexpected records in the derived view."
+    },
+    {
+      "line": 11,
+      "source": "  return { missing, extra, changed };",
+      "note": "Return the three lists as the reconciliation report."
+    },
+    {
+      "line": 12,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ]
+}
