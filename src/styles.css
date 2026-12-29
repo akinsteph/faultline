@@ -2212,18 +2212,116 @@ button.small {
   }
 }
 
-/* Sample answers stay readable without exposing code in the workspace. */
+/* Sample answers and their explanations are visible only on request. */
 .sample-modal {
-  max-width: 760px;
+  max-width: 1040px;
+}
+.sample-modal .sample-toolbar,
+.sample-modal .sample-modes,
+.sample-modal .sample-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sample-modal .sample-toolbar {
+  justify-content: space-between;
+  margin-top: 18px;
+  margin-bottom: 10px;
+}
+.sample-modal .sample-code,
+.sample-modal .sample-walkthrough {
+  max-height: 49dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 0;
 }
 .sample-modal .sample-code {
   white-space: pre;
-  overflow: auto;
-  max-height: 45dvh;
   font-size: 13px;
   line-height: 1.6;
-  margin: 16px 0;
 }
-.sample-modal .actionrow {
-  flex-wrap: wrap;
+.sample-walkthrough-head,
+.sample-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.sample-walkthrough-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface, #fff);
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 12px;
+}
+.sample-walkthrough-head > span {
+  padding: 10px 14px;
+}
+.sample-line-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sample-line {
+  border-bottom: 1px solid var(--line);
+}
+.sample-line:last-child {
+  border-bottom: 0;
+}
+.sample-line-code {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 12px 14px;
+  border-right: 1px solid var(--line);
+  background: var(--soft, #f4f6f4);
+}
+.sample-line-number {
+  min-width: 24px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.sample-line-code code {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.sample-modal .sample-line > p {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.sample-modal .sample-walkthrough > p {
+  padding: 12px;
+}
+.sample-modal .sample-footer {
+  margin-top: 12px;
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  .sample-walkthrough-head {
+    display: none;
+  }
+  .sample-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sample-line-code {
+    border-right: 0;
+  }
+  .sample-modal .sample-line > p {
+    padding: 10px 14px 14px;
+  }
+  .sample-modal .sample-walkthrough,
+  .sample-modal .sample-code {
+    max-height: 50dvh;
+  }
 }

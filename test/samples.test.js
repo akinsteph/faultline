@@ -73,3 +73,38 @@ for (const [language, executable] of Object.entries(languages)) {
     },
   );
 }
+
+test("walkthroughs explain each nonblank line of every sample without drifting from the source", async () => {
+  const { walkthroughFor } = await import("../src/data/samples/walkthrough.js");
+  let count = 0;
+  for (const language of Object.keys(languages)) {
+    for (const mission of missions) {
+      const rows = await walkthroughFor(mission.id, language);
+      if (mission.mode === "design") {
+        assert.equal(rows, null);
+        continue;
+      }
+      const sample = sampleFor(mission.id, language);
+      const expected = sample.code
+        .split("\n")
+        .map((source, index) => ({ line: index + 1, source }))
+        .filter(({ source }) => source.trim());
+      assert.ok(Array.isArray(rows), mission.id + " " + language);
+      assert.deepEqual(
+        rows.map(({ line, source }) => ({ line, source })),
+        expected,
+        mission.id + " " + language,
+      );
+      for (const { note, line } of rows) {
+        assert.ok(
+          typeof note === "string" && note.trim().length >= 20,
+          mission.id + " " + language + " line " + line,
+        );
+      }
+      count += rows.length;
+    }
+  }
+  assert.ok(count > 2000);
+  assert.equal(await walkthroughFor("missing", "javascript"), null);
+  assert.equal(await walkthroughFor("01", "missing"), null);
+});

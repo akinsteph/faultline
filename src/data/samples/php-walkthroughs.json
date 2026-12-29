@@ -1,0 +1,2682 @@
+{
+  "01": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $accepted = min($data['stock'], $data['requests']);",
+      "note": "Choose the smaller of stock and requests. Accepting more would oversell the stock; accepting more requests than arrive is impossible."
+    },
+    {
+      "line": 5,
+      "source": "    return ['accepted' => $accepted, 'rejected' => $data['requests'] - $accepted,",
+      "note": "Return the accepted and rejected counts; the next line finishes the result."
+    },
+    {
+      "line": 6,
+      "source": "            'remaining' => $data['stock'] - $accepted];",
+      "note": "Subtract the accepted count from stock to calculate the stock left."
+    },
+    {
+      "line": 7,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "02": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $balance = $data['balance'];",
+      "note": "Start with the original account balance."
+    },
+    {
+      "line": 5,
+      "source": "    $approved = [];",
+      "note": "Start an empty list for approval decisions, in request order."
+    },
+    {
+      "line": 6,
+      "source": "    foreach ($data['withdrawals'] as $amount) {",
+      "note": "Process each withdrawal sequentially so the next request sees the updated balance."
+    },
+    {
+      "line": 7,
+      "source": "        $enough = $balance >= $amount;",
+      "note": "Check whether the current balance covers the withdrawal; store the yes/no result."
+    },
+    {
+      "line": 8,
+      "source": "        if ($enough) $balance -= $amount;",
+      "note": "Subtract the amount only for an approved withdrawal; declined requests leave money intact."
+    },
+    {
+      "line": 9,
+      "source": "        $approved[] = $enough;",
+      "note": "Append the approval decision, including false for a rejected withdrawal."
+    },
+    {
+      "line": 10,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 11,
+      "source": "    return compact('balance', 'approved');",
+      "note": "Return the final balance and all decisions so the caller can verify the invariant."
+    },
+    {
+      "line": 12,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "03": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    ['a' => $a, 'b' => $b, 'amount' => $amount, 'fail' => $fail] = $data;",
+      "note": "Extract both balances, the amount and simulated failure flag from the input."
+    },
+    {
+      "line": 5,
+      "source": "    $committed = !$fail && $a >= $amount;",
+      "note": "Commit only when the failure flag is false and the sender has enough funds."
+    },
+    {
+      "line": 6,
+      "source": "    if ($committed) {",
+      "note": "Guard both balance changes with the same commit decision, modelling an atomic transaction."
+    },
+    {
+      "line": 7,
+      "source": "        $a -= $amount;",
+      "note": "Debit the sender by the transfer amount."
+    },
+    {
+      "line": 8,
+      "source": "        $b += $amount;",
+      "note": "Credit the receiver by the same amount, preserving the total money."
+    },
+    {
+      "line": 9,
+      "source": "    }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 10,
+      "source": "    return compact('a', 'b', 'committed');",
+      "note": "Return both balances and the commit flag; a rejected transfer returns the original balances."
+    },
+    {
+      "line": 11,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "04": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $result = [$data['initial']];",
+      "note": "Initialize the result with the first read, before any commits."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['commits'] as $value) {",
+      "note": "Loop through each committed value in order."
+    },
+    {
+      "line": 6,
+      "source": "        $result[] = $data['mode'] === 'repeatable_read' ? $data['initial'] : $value;",
+      "note": "Select the initial snapshot for repeatable read, otherwise select the new committed value. Append that value to the read history."
+    },
+    {
+      "line": 7,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 8,
+      "source": "    return $result;",
+      "note": "Return the complete history of observed values."
+    },
+    {
+      "line": 9,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "05": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $owners = $results = [];",
+      "note": "Initialize the owner map and result list together."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['operations'] as $op) {",
+      "note": "Process lock and unlock operations in the given order."
+    },
+    {
+      "line": 6,
+      "source": "        ['worker' => $worker, 'resource' => $resource, 'action' => $action] = $op;",
+      "note": "Extract the worker, resource and action from the operation."
+    },
+    {
+      "line": 7,
+      "source": "        if ($action === 'lock') {",
+      "note": "Check whether this is a lock request."
+    },
+    {
+      "line": 8,
+      "source": "            if (!isset($owners[$resource]) || $owners[$resource] === $worker) {",
+      "note": "A worker can acquire a free resource or reacquire its own lock; a different holder must block it."
+    },
+    {
+      "line": 9,
+      "source": "                $owners[$resource] = $worker;",
+      "note": "Record this worker as the current owner."
+    },
+    {
+      "line": 10,
+      "source": "                $results[] = 'acquired';",
+      "note": "Record a successful acquisition."
+    },
+    {
+      "line": 11,
+      "source": "            } else $results[] = 'blocked';",
+      "note": "Record blocked for a lock held by a different worker."
+    },
+    {
+      "line": 12,
+      "source": "        } elseif (isset($owners[$resource]) && $owners[$resource] === $worker) {",
+      "note": "For unlock requests, check that the requesting worker actually owns the lock."
+    },
+    {
+      "line": 13,
+      "source": "            unset($owners[$resource]);",
+      "note": "Remove the ownership entry, freeing the resource."
+    },
+    {
+      "line": 14,
+      "source": "            $results[] = 'released';",
+      "note": "Record a successful release."
+    },
+    {
+      "line": 15,
+      "source": "        } else $results[] = 'not_owner';",
+      "note": "Reject an unlock by anyone other than the owner."
+    },
+    {
+      "line": 16,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 17,
+      "source": "    return $results;",
+      "note": "Return decisions in the original operation order."
+    },
+    {
+      "line": 18,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "06": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    ['value' => $value, 'version' => $version] = $data;",
+      "note": "Load the original value and version from the input."
+    },
+    {
+      "line": 5,
+      "source": "    $results = [];",
+      "note": "Start an empty list of success/failure results."
+    },
+    {
+      "line": 6,
+      "source": "    foreach ($data['edits'] as $edit) {",
+      "note": "Process each attempted edit in order."
+    },
+    {
+      "line": 7,
+      "source": "        $matches = $edit['expected'] === $version;",
+      "note": "Compare the caller's expected version against the current version to detect stale edits."
+    },
+    {
+      "line": 8,
+      "source": "        if ($matches) {",
+      "note": "Change state only if the versions match."
+    },
+    {
+      "line": 9,
+      "source": "            $value = $edit['value'];",
+      "note": "Replace the value with the accepted edit."
+    },
+    {
+      "line": 10,
+      "source": "            $version++;",
+      "note": "Increment the version so another caller using the old version cannot overwrite this edit."
+    },
+    {
+      "line": 11,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 12,
+      "source": "        $results[] = $matches;",
+      "note": "Record whether the edit was accepted, even when it was rejected."
+    },
+    {
+      "line": 13,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 14,
+      "source": "    return compact('value', 'version', 'results');",
+      "note": "Return the final value, version and ordered decisions."
+    },
+    {
+      "line": 15,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "07": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $balance = $data['balance'];",
+      "note": "Load the starting balance."
+    },
+    {
+      "line": 5,
+      "source": "    $seen = $results = [];",
+      "note": "Initialize the seen-ID set and results together."
+    },
+    {
+      "line": 6,
+      "source": "    foreach ($data['debits'] as $debit) {",
+      "note": "Process each debit in arrival order."
+    },
+    {
+      "line": 7,
+      "source": "        ['id' => $id, 'amount' => $amount] = $debit;",
+      "note": "Extract the debit ID and amount."
+    },
+    {
+      "line": 8,
+      "source": "        if (isset($seen[$id])) {",
+      "note": "Check whether this ID has already been seen, even if it was declined last time."
+    },
+    {
+      "line": 9,
+      "source": "            $results[] = 'duplicate';",
+      "note": "Record duplicate rather than applying another debit."
+    },
+    {
+      "line": 10,
+      "source": "            continue;",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 11,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 12,
+      "source": "        $seen[$id] = true;",
+      "note": "Mark every first request as seen before checking funds, so a declined ID cannot be retried as a new debit."
+    },
+    {
+      "line": 13,
+      "source": "        if ($amount > 0 && $amount <= $balance) {",
+      "note": "Require both a positive amount and enough money; zero or negative amounts must not create money."
+    },
+    {
+      "line": 14,
+      "source": "            $balance -= $amount;",
+      "note": "Subtract the accepted amount from the current balance."
+    },
+    {
+      "line": 15,
+      "source": "            $results[] = 'approved';",
+      "note": "Record approved for this request."
+    },
+    {
+      "line": 16,
+      "source": "        } else $results[] = 'declined';",
+      "note": "Record declined; the balance stays unchanged."
+    },
+    {
+      "line": 17,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 18,
+      "source": "    return compact('balance', 'results');",
+      "note": "Return the remaining money and the result for every input debit."
+    },
+    {
+      "line": 19,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "08": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $index = [];",
+      "note": "Start a map to store the row index."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['rows'] as $row) $index[$row['id']] = $row['status'];",
+      "note": "Loop through all rows and store each status under its ID to build the index."
+    },
+    {
+      "line": 6,
+      "source": "    return array_map(fn($id) => $index[$id] ?? null, $data['ids']);",
+      "note": "Return one value for each requested ID, in order; missing entries become null."
+    },
+    {
+      "line": 7,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "09": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $cache = $values = [];",
+      "note": "Initialize the cache map and output list together."
+    },
+    {
+      "line": 5,
+      "source": "    $hits = 0;",
+      "note": "Start the hit counter at zero."
+    },
+    {
+      "line": 6,
+      "source": "    foreach ($data['reads'] as $read) {",
+      "note": "Process reads in time order."
+    },
+    {
+      "line": 7,
+      "source": "        ['key' => $key, 'time' => $time, 'db' => $db] = $read;",
+      "note": "Read the key and time (and database value where unpacked)."
+    },
+    {
+      "line": 8,
+      "source": "        if (isset($cache[$key]) && $time < $cache[$key]['expires']) {",
+      "note": "A hit needs an existing entry AND a read time strictly before expiry; equality is already expired."
+    },
+    {
+      "line": 9,
+      "source": "            $hits++;",
+      "note": "Increase the hit count for the valid cached entry."
+    },
+    {
+      "line": 10,
+      "source": "            $values[] = $cache[$key]['value'];",
+      "note": "Append the cached value, not the database value, because the entry is still valid."
+    },
+    {
+      "line": 11,
+      "source": "        } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 12,
+      "source": "            $cache[$key] = ['value' => $db, 'expires' => $time + $data['ttl']];",
+      "note": "On a miss, save the database value with a fresh expiry of this time plus TTL. This also refreshes expired entries."
+    },
+    {
+      "line": 13,
+      "source": "            $values[] = $db;",
+      "note": "Append the database value for the miss."
+    },
+    {
+      "line": 14,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 15,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 16,
+      "source": "    return compact('values', 'hits');",
+      "note": "Return all observed values and the count of hits."
+    },
+    {
+      "line": 17,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "10": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $cache = [];",
+      "note": "Start the cache in least-recently-used to most-recently-used order."
+    },
+    {
+      "line": 5,
+      "source": "    $hits = 0;",
+      "note": "Count cache hits, starting at zero."
+    },
+    {
+      "line": 6,
+      "source": "    foreach ($data['reads'] as $key) {",
+      "note": "Process every requested key in order."
+    },
+    {
+      "line": 7,
+      "source": "        $index = array_search($key, $cache, true);",
+      "note": "Search the cache list for the exact key; the returned index tells us where to remove it."
+    },
+    {
+      "line": 8,
+      "source": "        if ($index !== false) {",
+      "note": "A hit requires an actual index, not false; index zero is a valid hit."
+    },
+    {
+      "line": 9,
+      "source": "            $hits++;",
+      "note": "Increase hits only for a key present before this read."
+    },
+    {
+      "line": 10,
+      "source": "            array_splice($cache, $index, 1);",
+      "note": "Remove the old position of the key so it can become the most recently used."
+    },
+    {
+      "line": 11,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 12,
+      "source": "        $cache[] = $key;",
+      "note": "Insert the key at the end, making it most recently used."
+    },
+    {
+      "line": 13,
+      "source": "        if (count($cache) > $data['capacity']) array_shift($cache);",
+      "note": "If the size exceeds capacity, remove the key at the front (the least recently used). Zero capacity therefore retains no key."
+    },
+    {
+      "line": 14,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 15,
+      "source": "    return compact('hits', 'cache');",
+      "note": "Return hits and the final cache keys in least-to-most-recent order."
+    },
+    {
+      "line": 16,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "11": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $last = $data['last'];",
+      "note": "Start with the highest token already accepted by the resource."
+    },
+    {
+      "line": 5,
+      "source": "    $value = null;",
+      "note": "There is no accepted value yet in this run; null represents that absence."
+    },
+    {
+      "line": 6,
+      "source": "    $accepted = [];",
+      "note": "Start a list for the acceptance decision of every write."
+    },
+    {
+      "line": 7,
+      "source": "    foreach ($data['writes'] as $write) {",
+      "note": "Process writes in arrival order, which may differ from token order."
+    },
+    {
+      "line": 8,
+      "source": "        $fresh = $write['token'] > $last;",
+      "note": "A write is fresh only if its fencing token is strictly greater than the last accepted token. Equal and old tokens are rejected."
+    },
+    {
+      "line": 9,
+      "source": "        if ($fresh) {",
+      "note": "Only a fresh write can change stored state."
+    },
+    {
+      "line": 10,
+      "source": "            $last = $write['token'];",
+      "note": "Move the last accepted token forward."
+    },
+    {
+      "line": 11,
+      "source": "            $value = $write['value'];",
+      "note": "Store the value belonging to the fresh token."
+    },
+    {
+      "line": 12,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 13,
+      "source": "        $accepted[] = $fresh;",
+      "note": "Record the boolean decision for this write."
+    },
+    {
+      "line": 14,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 15,
+      "source": "    return compact('last', 'value', 'accepted');",
+      "note": "Return the last token, last accepted value and all decisions to show stale writes did not overwrite state."
+    },
+    {
+      "line": 16,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "12": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $result = [];",
+      "note": "Start a result list."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['reads'] as $mode) {",
+      "note": "Process each read mode in order."
+    },
+    {
+      "line": 6,
+      "source": "        $fresh = $data['replica']['version'] >= $data['minVersion'];",
+      "note": "Check if the replica has caught up to the required version."
+    },
+    {
+      "line": 7,
+      "source": "        $result[] = $mode === 'session' && $fresh",
+      "note": "Use the replica only if the mode is session and the freshness check passed."
+    },
+    {
+      "line": 8,
+      "source": "            ? $data['replica']['value'] : $data['primary']['value'];",
+      "note": "Choose the replica value when allowed, or fall back to primary. Append the chosen value."
+    },
+    {
+      "line": 9,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 10,
+      "source": "    return $result;",
+      "note": "Return the list of read results."
+    },
+    {
+      "line": 11,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "13": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $processed = $rejected = $remaining = 0;",
+      "note": "Initialize all three counters at zero, modelling an empty service."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['ticks'] as $arrivals) {",
+      "note": "Process each tick's arrivals; the queue carries over between ticks."
+    },
+    {
+      "line": 6,
+      "source": "        $admitted = min($arrivals, $data['capacity'] - $remaining);",
+      "note": "Admit only the smaller of new arrivals and remaining queue capacity."
+    },
+    {
+      "line": 7,
+      "source": "        $rejected += $arrivals - $admitted;",
+      "note": "Count arrivals that could not fit as rejected, enforcing the capacity limit."
+    },
+    {
+      "line": 8,
+      "source": "        $remaining += $admitted;",
+      "note": "Add the admitted jobs to the queue."
+    },
+    {
+      "line": 9,
+      "source": "        $finished = min($remaining, $data['workers']);",
+      "note": "Workers finish no more than the queued jobs or available worker capacity."
+    },
+    {
+      "line": 10,
+      "source": "        $remaining -= $finished;",
+      "note": "Remove the finished jobs from the queue to free space for the next tick."
+    },
+    {
+      "line": 11,
+      "source": "        $processed += $finished;",
+      "note": "Increase the completed-job total by the finished count."
+    },
+    {
+      "line": 12,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 13,
+      "source": "    return compact('processed', 'rejected', 'remaining');",
+      "note": "Return processed, rejected and still-queued jobs. These totals account for all arrivals."
+    },
+    {
+      "line": 14,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "14": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $committed = $outcomes = [];",
+      "note": "Initialize the committed-ID set and output list."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['deliveries'] as $job) {",
+      "note": "Process deliveries in arrival order, including retries."
+    },
+    {
+      "line": 6,
+      "source": "        $id = $job['id'];",
+      "note": "Extract this delivery's ID to check for duplicates."
+    },
+    {
+      "line": 7,
+      "source": "        if (isset($committed[$id])) $outcomes[] = 'duplicate_ack';",
+      "note": "When an ID is committed already, acknowledge the duplicate without repeating the effect."
+    },
+    {
+      "line": 8,
+      "source": "        elseif ($job['crashBeforeCommit']) $outcomes[] = 'retry';",
+      "note": "If a crash happens before commit, record retry; the effect must not be counted."
+    },
+    {
+      "line": 9,
+      "source": "        else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 10,
+      "source": "            $committed[$id] = true;",
+      "note": "Record the ID as committed before considering acknowledgement. This models the durable effect."
+    },
+    {
+      "line": 11,
+      "source": "            $outcomes[] = $job['crashBeforeAck'] ? 'committed_unacked' : 'committed_ack';",
+      "note": "Record whether the commit was acknowledged or the worker crashed after commit but before ACK. Either way the effect exists."
+    },
+    {
+      "line": 12,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 13,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 14,
+      "source": "    return ['effects' => count($committed), 'outcomes' => $outcomes];",
+      "note": "Return the distinct committed-effect count and the ordered outcomes."
+    },
+    {
+      "line": 15,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "15": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $attempts = 0;",
+      "note": "Count attempts made, starting at zero."
+    },
+    {
+      "line": 5,
+      "source": "    $status = 'pending';",
+      "note": "Mark the operation pending until a terminal outcome is known."
+    },
+    {
+      "line": 6,
+      "source": "    $delays = [];",
+      "note": "Start a list of delays scheduled between attempts."
+    },
+    {
+      "line": 7,
+      "source": "    foreach (array_slice($data['outcomes'], 0, $data['maxAttempts']) as $outcome) {",
+      "note": "Process no more outcomes than the attempt budget permits."
+    },
+    {
+      "line": 8,
+      "source": "        $attempts++;",
+      "note": "Count the current attempt before deciding whether to retry."
+    },
+    {
+      "line": 9,
+      "source": "        if ($outcome !== 'transient') {",
+      "note": "Check for a non-transient result. Success and permanent errors must stop retrying."
+    },
+    {
+      "line": 10,
+      "source": "            $status = $outcome;",
+      "note": "Preserve the terminal outcome as the final status."
+    },
+    {
+      "line": 11,
+      "source": "            break;",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 12,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 13,
+      "source": "        if ($attempts === $data['maxAttempts']) {",
+      "note": "If the current transient failure used the last permitted attempt, do not schedule another one."
+    },
+    {
+      "line": 14,
+      "source": "            $status = 'dead_letter';",
+      "note": "Set dead_letter to represent exhausted retry budget."
+    },
+    {
+      "line": 15,
+      "source": "            break;",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 16,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 17,
+      "source": "        $delays[] = min($data['cap'], $data['base'] * 2 ** ($attempts - 1));",
+      "note": "Calculate the exponential delay (base times 2 to the power of attempts minus one), capped at the configured maximum; record it for the next retry."
+    },
+    {
+      "line": 18,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 19,
+      "source": "    return compact('status', 'attempts', 'delays');",
+      "note": "Return the final status, attempts made and scheduled delays."
+    },
+    {
+      "line": 20,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "16": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $pending = $published = [];",
+      "note": "Initialize maps/lists for pending rows and publish history."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['orders'] as $order) {",
+      "note": "Loop through orders to build the outbox."
+    },
+    {
+      "line": 6,
+      "source": "        if ($order['commit']) $pending[$order['id']] = $order['id'];",
+      "note": "Only committed orders create pending rows; keep the ID as the value for later output."
+    },
+    {
+      "line": 7,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 8,
+      "source": "    foreach ($data['attempts'] as $attempt) {",
+      "note": "Process publisher attempts in order."
+    },
+    {
+      "line": 9,
+      "source": "        $id = $attempt['id'];",
+      "note": "Read the ID of the attempted publish."
+    },
+    {
+      "line": 10,
+      "source": "        if (!isset($pending[$id]) || !$attempt['publish']) continue;",
+      "note": "Ignore attempts for an ID that is not pending, or attempts where publish fails. The row stays pending if not successfully published."
+    },
+    {
+      "line": 11,
+      "source": "        $published[] = $id;",
+      "note": "Record the successfully published ID, including a possible repeated publish."
+    },
+    {
+      "line": 12,
+      "source": "        if ($attempt['mark']) unset($pending[$id]);",
+      "note": "Remove the pending row only when the broker publish succeeded and the mark flag is true."
+    },
+    {
+      "line": 13,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 14,
+      "source": "    return ['published' => $published, 'pending' => array_values($pending)];",
+      "note": "Return the publish history and remaining unsent IDs in original order."
+    },
+    {
+      "line": 15,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "17": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $n = $data['partitions'];",
+      "note": "Read the number of partitions."
+    },
+    {
+      "line": 5,
+      "source": "    $lanes = array_fill(0, $n, []);",
+      "note": "Create a distinct empty list for each partition so adding events to one cannot change another."
+    },
+    {
+      "line": 6,
+      "source": "    foreach ($data['events'] as $event) {",
+      "note": "Process every event in arrival order."
+    },
+    {
+      "line": 7,
+      "source": "        $index = (($event['key'] % $n) + $n) % $n;",
+      "note": "Use the remainder of key divided by partition count to select a lane. The extra modulo keeps a negative key within valid nonnegative indexes."
+    },
+    {
+      "line": 8,
+      "source": "        $lanes[$index][] = $event['value'];",
+      "note": "Append the event value to its selected lane, preserving order in that lane."
+    },
+    {
+      "line": 9,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 10,
+      "source": "    return $lanes;",
+      "note": "Return every lane, including empty ones."
+    },
+    {
+      "line": 11,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "18": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $amounts = $results = [];",
+      "note": "Initialize the key map and result list."
+    },
+    {
+      "line": 5,
+      "source": "    $charges = 0;",
+      "note": "Start the total of actual charges at zero."
+    },
+    {
+      "line": 6,
+      "source": "    foreach ($data['requests'] as $request) {",
+      "note": "Process requests in arrival order."
+    },
+    {
+      "line": 7,
+      "source": "        ['key' => $key, 'amount' => $amount] = $request;",
+      "note": "Extract the key and amount from the request."
+    },
+    {
+      "line": 8,
+      "source": "        if (isset($amounts[$key])) {",
+      "note": "Check whether the key has already been used. A retry must not charge money again."
+    },
+    {
+      "line": 9,
+      "source": "            $results[] = $amounts[$key] === $amount ? 'replayed' : 'conflict';",
+      "note": "Record replayed when the original amount matches, or conflict when the same key asks for a different amount."
+    },
+    {
+      "line": 10,
+      "source": "        } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 11,
+      "source": "            $amounts[$key] = $amount;",
+      "note": "Store the first amount so later requests can be compared."
+    },
+    {
+      "line": 12,
+      "source": "            $charges += $amount;",
+      "note": "Add the amount only for a new key. This prevents duplicate charges."
+    },
+    {
+      "line": 13,
+      "source": "            $results[] = 'created';",
+      "note": "Record created to distinguish a new purchase from a replay."
+    },
+    {
+      "line": 14,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 15,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 16,
+      "source": "    return compact('charges', 'results');",
+      "note": "Return the total amount actually charged and the decision for each request."
+    },
+    {
+      "line": 17,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "19": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $accepted = $rejected = [];",
+      "note": "Initialize acceptance and rejection lists together."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['journals'] as $journal) {",
+      "note": "Process every journal independently."
+    },
+    {
+      "line": 6,
+      "source": "        $valid = count($journal['postings']) >= 2;",
+      "note": "Require at least two postings for a double-entry journal."
+    },
+    {
+      "line": 7,
+      "source": "        $balance = 0;",
+      "note": "Start a net balance at zero for this journal."
+    },
+    {
+      "line": 8,
+      "source": "        foreach ($journal['postings'] as $posting) {",
+      "note": "Inspect each posting in the journal."
+    },
+    {
+      "line": 9,
+      "source": "            ['side' => $side, 'amount' => $amount] = $posting;",
+      "note": "Extract posting side and amount."
+    },
+    {
+      "line": 10,
+      "source": "            if (!is_int($amount) || $amount <= 0 || !in_array($side, ['debit', 'credit'], true)) {",
+      "note": "Reject non-integers, nonpositive amounts and unrecognized sides."
+    },
+    {
+      "line": 11,
+      "source": "                $valid = false;",
+      "note": "Mark the entire journal invalid, rather than accepting a partial journal."
+    },
+    {
+      "line": 12,
+      "source": "                break;",
+      "note": "Stops the current loop because no more items need to be processed in this path."
+    },
+    {
+      "line": 13,
+      "source": "            }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 14,
+      "source": "            $balance += $side === 'debit' ? $amount : -$amount;",
+      "note": "Add debit amounts and subtract credits; a balanced journal has a net of zero."
+    },
+    {
+      "line": 15,
+      "source": "        }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 16,
+      "source": "        if ($valid && $balance === 0) $accepted[] = $journal['id'];",
+      "note": "Add the accepted ID only if validation succeeded and credits equal debits."
+    },
+    {
+      "line": 17,
+      "source": "        else $rejected[] = $journal['id'];",
+      "note": "Otherwise put this journal in the rejected list."
+    },
+    {
+      "line": 18,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 19,
+      "source": "    return compact('accepted', 'rejected');",
+      "note": "Return both lists of journal IDs."
+    },
+    {
+      "line": 20,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "20": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $payments = [];",
+      "note": "Create a map from payment ID to its current status."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['events'] as $event) {",
+      "note": "Process each payment event in order."
+    },
+    {
+      "line": 6,
+      "source": "        ['id' => $id, 'kind' => $kind] = $event;",
+      "note": "Extract the event ID and kind."
+    },
+    {
+      "line": 7,
+      "source": "        if ($kind === 'submit' && !isset($payments[$id])) $payments[$id] = 'pending';",
+      "note": "Only a first submit may create a pending payment; repeated submit must not reset a terminal result."
+    },
+    {
+      "line": 8,
+      "source": "        if (($payments[$id] ?? null) === 'pending') {",
+      "note": "Only pending payments can transition to a terminal state. Unknown IDs and already-settled payments cannot change."
+    },
+    {
+      "line": 9,
+      "source": "            if ($kind === 'success') $payments[$id] = 'succeeded';",
+      "note": "A success event for a pending payment records succeeded."
+    },
+    {
+      "line": 10,
+      "source": "            if ($kind === 'failure') $payments[$id] = 'failed';",
+      "note": "A failure event for a pending payment records failed. A timeout does not match either branch, so it leaves the payment pending."
+    },
+    {
+      "line": 11,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 12,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 13,
+      "source": "    return (object)$payments;",
+      "note": "Return an object mapping every known payment ID to its final status."
+    },
+    {
+      "line": 14,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "21": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $seen = $latest = [];",
+      "note": "Initialize the event-ID set and latest-payment map together."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['events'] as $event) {",
+      "note": "Process events in delivery order, which may differ from version order."
+    },
+    {
+      "line": 6,
+      "source": "        if (isset($seen[$event['event']])) continue;",
+      "note": "Check for a repeated event ID and skip it rather than applying it twice."
+    },
+    {
+      "line": 7,
+      "source": "        $seen[$event['event']] = true;",
+      "note": "Mark the event ID as seen, even when its version turns out to be stale."
+    },
+    {
+      "line": 8,
+      "source": "        $id = $event['payment'];",
+      "note": "Extract the payment ID from the event."
+    },
+    {
+      "line": 9,
+      "source": "        if (!isset($latest[$id]) || $event['version'] > $latest[$id]['version']) {",
+      "note": "Accept the event only for a new payment or a strictly higher version."
+    },
+    {
+      "line": 10,
+      "source": "            $latest[$id] = $event;",
+      "note": "Save the newest event for this payment, including its version and status."
+    },
+    {
+      "line": 11,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 12,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 13,
+      "source": "    return (object)array_map(fn($event) => $event['status'], $latest);",
+      "note": "Return a plain object of payment IDs and statuses; internal version information is not part of the output contract."
+    },
+    {
+      "line": 14,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "22": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $soldTo = $owner = null;",
+      "note": "Initialize both sold buyer and hold owner to null."
+    },
+    {
+      "line": 5,
+      "source": "    $expires = 0;",
+      "note": "Set an initial expiry value. It is ignored until a holder exists."
+    },
+    {
+      "line": 6,
+      "source": "    $outcomes = [];",
+      "note": "Start a list for action outcomes."
+    },
+    {
+      "line": 7,
+      "source": "    foreach ($data['actions'] as $action) {",
+      "note": "Process actions in time order; the reservation state persists between them."
+    },
+    {
+      "line": 8,
+      "source": "        ['time' => $time, 'buyer' => $buyer, 'kind' => $kind] = $action;",
+      "note": "Extract the time, buyer ID and action kind where present."
+    },
+    {
+      "line": 9,
+      "source": "        $active = $owner !== null && $time < $expires;",
+      "note": "Determine whether a hold currently exists and the current time is strictly before its expiry."
+    },
+    {
+      "line": 10,
+      "source": "        if ($kind === 'hold') {",
+      "note": "Choose the path for a reservation hold request."
+    },
+    {
+      "line": 11,
+      "source": "            if ($soldTo === null && !$active) {",
+      "note": "A new hold is allowed only when the seat has not sold and there is no live hold."
+    },
+    {
+      "line": 12,
+      "source": "                $owner = $buyer;",
+      "note": "Record the buyer as the hold owner."
+    },
+    {
+      "line": 13,
+      "source": "                $expires = $time + $data['ttl'];",
+      "note": "Set the expiry to the current time plus TTL."
+    },
+    {
+      "line": 14,
+      "source": "                $outcomes[] = 'held';",
+      "note": "Record that this buyer acquired a hold."
+    },
+    {
+      "line": 15,
+      "source": "            } else $outcomes[] = 'unavailable';",
+      "note": "Reject the hold if another valid hold exists or the seat is sold."
+    },
+    {
+      "line": 16,
+      "source": "        } elseif ($soldTo === null && $active && $owner === $buyer) {",
+      "note": "Confirm a sale only when still unsold, the hold is active, and the payer is its owner."
+    },
+    {
+      "line": 17,
+      "source": "            $soldTo = $buyer;",
+      "note": "Set the final buyer; later requests cannot book the seat again."
+    },
+    {
+      "line": 18,
+      "source": "            $outcomes[] = 'booked';",
+      "note": "Record successful booking."
+    },
+    {
+      "line": 19,
+      "source": "        } else $outcomes[] = 'compensate';",
+      "note": "Record compensate when a confirmation cannot be fulfilled; the payment must be handled separately."
+    },
+    {
+      "line": 20,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 21,
+      "source": "    return compact('soldTo', 'outcomes');",
+      "note": "Return the final buyer (or null when unsold) and each action's outcome."
+    },
+    {
+      "line": 22,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "23": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    return array_map(fn($count) => $count > $data['nodes'] / 2, $data['reachable']);",
+      "note": "For every reachability count, return true only if it exceeds half the configured node count. Half is not a majority; the rule keeps disjoint minorities from qualifying."
+    },
+    {
+      "line": 5,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "24": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $accepted = [];",
+      "note": "Create an empty list for accepted proposal values."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['proposals'] as $p) {",
+      "note": "Process proposals in their input order."
+    },
+    {
+      "line": 6,
+      "source": "        if ($p['term'] === $data['term'] && $p['acknowledgements'] > $data['nodes'] / 2) {",
+      "note": "Accept only the current term with more than half the configured nodes acknowledging. A minority cannot commit in this model."
+    },
+    {
+      "line": 7,
+      "source": "            $accepted[] = $p['value'];",
+      "note": "Append the accepted value, not the whole proposal object."
+    },
+    {
+      "line": 8,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 9,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 10,
+      "source": "    return $accepted;",
+      "note": "Return the accepted values."
+    },
+    {
+      "line": 11,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "25": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $values = $data['latencies'];",
+      "note": "Read the latency samples."
+    },
+    {
+      "line": 5,
+      "source": "    sort($values, SORT_NUMERIC);",
+      "note": "Sort the input values numerically to obtain the percentile ranks."
+    },
+    {
+      "line": 6,
+      "source": "    $n = count($values);",
+      "note": "Count the sorted samples once for reuse."
+    },
+    {
+      "line": 7,
+      "source": "    $percentile = fn($p) => $n ? $values[(int)ceil($p * $n) - 1] : null;",
+      "note": "Define the percentile helper using a closure; it returns null for an empty sample and otherwise uses the rounded-up nearest rank."
+    },
+    {
+      "line": 8,
+      "source": "    return ['p50' => $percentile(.5), 'p95' => $percentile(.95),",
+      "note": "Return the 50th and 95th percentile values in the result object."
+    },
+    {
+      "line": 9,
+      "source": "            'p99' => $percentile(.99), 'throughput' => $n / $data['duration']];",
+      "note": "Complete the result with p99 and requests per second."
+    },
+    {
+      "line": 10,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "26": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $failures = $until = 0;",
+      "note": "Initialize the failure count and deadline to zero."
+    },
+    {
+      "line": 5,
+      "source": "    $open = false;",
+      "note": "Start with the circuit closed, so calls can proceed."
+    },
+    {
+      "line": 6,
+      "source": "    $outcomes = [];",
+      "note": "Start an outcome list for every call."
+    },
+    {
+      "line": 7,
+      "source": "    foreach ($data['calls'] as $call) {",
+      "note": "Process calls in time order."
+    },
+    {
+      "line": 8,
+      "source": "        ['time' => $time, 'ok' => $ok] = $call;",
+      "note": "Extract the time and the simulated service result."
+    },
+    {
+      "line": 9,
+      "source": "        if ($open && $time < $until) {",
+      "note": "While the circuit is open and the cooldown has not elapsed, block the call without checking its upstream outcome."
+    },
+    {
+      "line": 10,
+      "source": "            $outcomes[] = 'blocked';",
+      "note": "Record blocked; this request does not reach the failing service."
+    },
+    {
+      "line": 11,
+      "source": "            continue;",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 12,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 13,
+      "source": "        $outcomes[] = $ok ? 'ok' : 'failed';",
+      "note": "Record the actual success or failure for a call that is allowed through."
+    },
+    {
+      "line": 14,
+      "source": "        if ($ok) {",
+      "note": "Check whether this call succeeded."
+    },
+    {
+      "line": 15,
+      "source": "            $failures = 0;",
+      "note": "Clear the consecutive-failure counter after success."
+    },
+    {
+      "line": 16,
+      "source": "            $open = false;",
+      "note": "Close the circuit after success, including a successful probe after cooldown."
+    },
+    {
+      "line": 17,
+      "source": "        } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 18,
+      "source": "            $failures++;",
+      "note": "Count another consecutive failed call."
+    },
+    {
+      "line": 19,
+      "source": "            if ($open || $failures >= $data['threshold']) {",
+      "note": "Open after reaching the threshold, or reopen immediately when a probe of an already-open circuit fails."
+    },
+    {
+      "line": 20,
+      "source": "                $open = true;",
+      "note": "Set the circuit to open."
+    },
+    {
+      "line": 21,
+      "source": "                $until = $time + $data['cooldown'];",
+      "note": "Start a new cooldown from the current failed call."
+    },
+    {
+      "line": 22,
+      "source": "            }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 23,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 24,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 25,
+      "source": "    return ['outcomes' => $outcomes, 'state' => $open ? 'open' : 'closed'];",
+      "note": "Return all call outcomes and the current circuit state, independent of whether its deadline has elapsed."
+    },
+    {
+      "line": 26,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "27": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    ['provider' => $provider, 'ledger' => $ledger] = $data;",
+      "note": "Load the provider and ledger records."
+    },
+    {
+      "line": 5,
+      "source": "    $result = [];",
+      "note": "Start an empty list of discrepancies."
+    },
+    {
+      "line": 6,
+      "source": "    foreach (array_keys($provider + $ledger) as $id) {",
+      "note": "Loop through both systems' distinct IDs."
+    },
+    {
+      "line": 7,
+      "source": "        if (!array_key_exists($id, $provider) || !array_key_exists($id, $ledger) || $provider[$id] !== $ledger[$id]) {",
+      "note": "A discrepancy exists when either system lacks the key or the statuses differ."
+    },
+    {
+      "line": 8,
+      "source": "            $result[] = (string)$id;",
+      "note": "Store the differing ID as text in the result."
+    },
+    {
+      "line": 9,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 10,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 11,
+      "source": "    sort($result, SORT_STRING);",
+      "note": "Sort discrepancies so the output order is predictable."
+    },
+    {
+      "line": 12,
+      "source": "    return $result;",
+      "note": "Return the sorted discrepancy list."
+    },
+    {
+      "line": 13,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "28": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $soldTo = $owner = null;",
+      "note": "Initialize both final buyer and hold owner to null."
+    },
+    {
+      "line": 5,
+      "source": "    $expires = 0;",
+      "note": "Start with no meaningful expiry until a hold is accepted."
+    },
+    {
+      "line": 6,
+      "source": "    $holds = $payments = $compensations = $outcomes = [];",
+      "note": "Initialize the two deduplication maps and two output lists."
+    },
+    {
+      "line": 7,
+      "source": "    foreach ($data['events'] as $event) {",
+      "note": "Process events in arrival time order; preserve reservation state across events."
+    },
+    {
+      "line": 8,
+      "source": "        ['time' => $time, 'id' => $id, 'kind' => $kind] = $event;",
+      "note": "Extract event time, purchase ID and event kind."
+    },
+    {
+      "line": 9,
+      "source": "        $active = $owner !== null && $time < $expires;",
+      "note": "Compute whether there is an unexpired hold. At its exact expiry, a hold is no longer valid."
+    },
+    {
+      "line": 10,
+      "source": "        if ($kind === 'timeout') {",
+      "note": "Check if this event reports a timeout."
+    },
+    {
+      "line": 11,
+      "source": "            $outcomes[] = 'pending';",
+      "note": "Record pending because a timeout does not prove a payment failed; it does not change seat or payment state."
+    },
+    {
+      "line": 12,
+      "source": "            continue;",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 13,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 14,
+      "source": "        if ($kind === 'hold') {",
+      "note": "Select the hold request path."
+    },
+    {
+      "line": 15,
+      "source": "            if (isset($holds[$id])) {",
+      "note": "Check if this purchase ID has already requested a hold."
+    },
+    {
+      "line": 16,
+      "source": "                $outcomes[] = 'duplicate';",
+      "note": "Record duplicate without changing state or compensating twice."
+    },
+    {
+      "line": 17,
+      "source": "                continue;",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 18,
+      "source": "            }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 19,
+      "source": "            $holds[$id] = true;",
+      "note": "Mark its hold request as seen, including if the next check rejects it."
+    },
+    {
+      "line": 20,
+      "source": "            if ($soldTo === null && !$active) {",
+      "note": "Allow a new hold only if the seat is unsold and no current hold is active."
+    },
+    {
+      "line": 21,
+      "source": "                $owner = $id;",
+      "note": "Record this purchase as the current hold owner."
+    },
+    {
+      "line": 22,
+      "source": "                $expires = $time + $data['ttl'];",
+      "note": "Set the hold expiry to event time plus TTL."
+    },
+    {
+      "line": 23,
+      "source": "                $outcomes[] = 'held';",
+      "note": "Record held to show the reservation succeeded."
+    },
+    {
+      "line": 24,
+      "source": "            } else $outcomes[] = 'unavailable';",
+      "note": "Reject the hold if the seat is unavailable."
+    },
+    {
+      "line": 25,
+      "source": "        } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 26,
+      "source": "            if (isset($payments[$id])) {",
+      "note": "Check whether this purchase payment was already processed."
+    },
+    {
+      "line": 27,
+      "source": "                $outcomes[] = 'duplicate';",
+      "note": "Record duplicate without changing state or compensating twice."
+    },
+    {
+      "line": 28,
+      "source": "                continue;",
+      "note": "Skips the remaining steps for this item and moves to the next one."
+    },
+    {
+      "line": 29,
+      "source": "            }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 30,
+      "source": "            $payments[$id] = true;",
+      "note": "Mark the payment ID as seen before booking or compensation."
+    },
+    {
+      "line": 31,
+      "source": "            if ($soldTo === null && $active && $owner === $id) {",
+      "note": "A paid event can book only when unsold, the hold is still active and it belongs to this purchase ID."
+    },
+    {
+      "line": 32,
+      "source": "                $soldTo = $id;",
+      "note": "Record the purchaser as the final owner. Future payments cannot book the seat again."
+    },
+    {
+      "line": 33,
+      "source": "                $outcomes[] = 'booked';",
+      "note": "Record booked for a successful payment-to-reservation match."
+    },
+    {
+      "line": 34,
+      "source": "            } else {",
+      "note": "Starts the alternative path when the preceding condition is false."
+    },
+    {
+      "line": 35,
+      "source": "                $compensations[] = $id;",
+      "note": "Add the paid ID to the compensation list. It cannot book, so payment must be handled separately."
+    },
+    {
+      "line": 36,
+      "source": "                $outcomes[] = 'compensate';",
+      "note": "Record compensate for this event instead of selling the seat."
+    },
+    {
+      "line": 37,
+      "source": "            }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 38,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 39,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 40,
+      "source": "    return compact('soldTo', 'compensations', 'outcomes');",
+      "note": "Return final buyer, distinct compensation IDs and ordered event outcomes."
+    },
+    {
+      "line": 41,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "104": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $incoming = $outgoing = [];",
+      "note": "Initialize two separate collections for incoming and outgoing distinct neighbors."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['edges'] as [$from, $to]) {",
+      "note": "Iterate through edges, each of which has a source and destination."
+    },
+    {
+      "line": 6,
+      "source": "        if ($from === $to) continue;",
+      "note": "Ignore self-edges because a node depending on itself is excluded from these counts."
+    },
+    {
+      "line": 7,
+      "source": "        if ($to === $data['target']) $incoming[$from] = true;",
+      "note": "If the destination is the target, record the source in the incoming set. Repeated edges count only once."
+    },
+    {
+      "line": 8,
+      "source": "        if ($from === $data['target']) $outgoing[$to] = true;",
+      "note": "If the source is the target, record the destination in the outgoing set. Repeated edges count only once."
+    },
+    {
+      "line": 9,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 10,
+      "source": "    return ['incoming' => count($incoming), 'outgoing' => count($outgoing)];",
+      "note": "Return the sizes of the two sets as the incoming and outgoing dependency counts."
+    },
+    {
+      "line": 11,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "105": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $graph = $visiting = $done = [];",
+      "note": "Initialize adjacency map, active path set and completed set together."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['edges'] as [$from, $to]) $graph[$from][] = $to;",
+      "note": "Build the graph by placing every edge's destination in its source node's neighbor list."
+    },
+    {
+      "line": 6,
+      "source": "    $cycle = function($node) use (&$cycle, &$visiting, &$done, $graph) {",
+      "note": "Define the recursive closure, capturing its own reference and shared traversal state by reference so recursion can update them."
+    },
+    {
+      "line": 7,
+      "source": "        if (isset($visiting[$node])) return true;",
+      "note": "Return true when the node is already on the current path, including a self-edge."
+    },
+    {
+      "line": 8,
+      "source": "        if (isset($done[$node])) return false;",
+      "note": "Return false when the node is fully explored; no cycle was found in its subtree."
+    },
+    {
+      "line": 9,
+      "source": "        $visiting[$node] = true;",
+      "note": "Mark this node as belonging to the current recursive path."
+    },
+    {
+      "line": 10,
+      "source": "        foreach ($graph[$node] ?? [] as $next) if ($cycle($next)) return true;",
+      "note": "Follow each outgoing neighbor recursively. Return true if any neighbor leads back to the active path."
+    },
+    {
+      "line": 11,
+      "source": "        unset($visiting[$node]);",
+      "note": "Remove the node from the active path when all its outgoing edges are explored."
+    },
+    {
+      "line": 12,
+      "source": "        $done[$node] = true;",
+      "note": "Mark the node fully explored so shared dependencies are not searched repeatedly."
+    },
+    {
+      "line": 13,
+      "source": "        return false;",
+      "note": "Return false because this traversal found no cycle."
+    },
+    {
+      "line": 14,
+      "source": "    };",
+      "note": "Ends this helper function. The rest of solve can call it to reuse the logic."
+    },
+    {
+      "line": 15,
+      "source": "    foreach (array_keys($graph) as $node) if ($cycle($node)) return true;",
+      "note": "Visit every source node and return true immediately if a cycle is found."
+    },
+    {
+      "line": 16,
+      "source": "    return false;",
+      "note": "Return false because every component was checked without finding a cycle."
+    },
+    {
+      "line": 17,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "106": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    ['subtotal' => $subtotal, 'discount' => $discount, 'fee' => $fee] = $data;",
+      "note": "Extract the subtotal, discount percentage and fee from the input."
+    },
+    {
+      "line": 5,
+      "source": "    if ($subtotal < 0 || $fee < 0 || $discount < 0 || $discount > 100) return ['error' => 'invalid'];",
+      "note": "Reject invalid amounts or out-of-range discounts before doing price calculations."
+    },
+    {
+      "line": 6,
+      "source": "    return ['total' => $subtotal - (int)floor($subtotal * $discount / 100) + $fee];",
+      "note": "Calculate the discount as subtotal times percentage divided by 100, round it down to a whole unit, subtract it, then add the fee. Return the total."
+    },
+    {
+      "line": 7,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "107": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $seen = $result = [];",
+      "note": "Initialize the seen set and the result list together."
+    },
+    {
+      "line": 5,
+      "source": "    $blocked = array_fill_keys($data['blocked'], true);",
+      "note": "Build a set of blocked tags for direct lookups after normalization."
+    },
+    {
+      "line": 6,
+      "source": "    foreach ($data['tags'] as $raw) {",
+      "note": "Process tags in their original order."
+    },
+    {
+      "line": 7,
+      "source": "        $tag = strtolower(trim($raw));",
+      "note": "Trim whitespace and convert to lowercase before checking the block list or duplicates."
+    },
+    {
+      "line": 8,
+      "source": "        if ($tag !== '' && !isset($blocked[$tag]) && !isset($seen[$tag])) {",
+      "note": "Require the normalized tag to be nonempty, unblocked and not already accepted."
+    },
+    {
+      "line": 9,
+      "source": "            $seen[$tag] = true;",
+      "note": "Mark the normalized tag as seen to prevent repeats."
+    },
+    {
+      "line": 10,
+      "source": "            $result[] = $tag;",
+      "note": "Append the valid tag in first-occurrence order."
+    },
+    {
+      "line": 11,
+      "source": "        }",
+      "note": "Ends this conditional branch. The code below the branch runs after its decision."
+    },
+    {
+      "line": 12,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 13,
+      "source": "    return $result;",
+      "note": "Return the list of normalized tags."
+    },
+    {
+      "line": 14,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "108": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    if ($data['version'] === 1) return ['amountMinor' => $data['amount'], 'currency' => 'NGN'];",
+      "note": "Detect version 1 and normalize its legacy amount field into amountMinor, supplying NGN as the exercise's default currency."
+    },
+    {
+      "line": 5,
+      "source": "    if ($data['version'] === 2) return ['amountMinor' => $data['amountMinor'], 'currency' => $data['currency']];",
+      "note": "For version 2, return only its amountMinor and currency fields in the shared shape."
+    },
+    {
+      "line": 6,
+      "source": "    return ['error' => 'unsupported'];",
+      "note": "Reject any unknown version rather than guessing how to interpret money fields."
+    },
+    {
+      "line": 7,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "109": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $matches = [];",
+      "note": "Start a list of matching owners."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['ranges'] as $range) {",
+      "note": "Check every configured range so overlaps cannot be missed."
+    },
+    {
+      "line": 6,
+      "source": "        if ($range['start'] <= $data['key'] && $data['key'] < $range['end']) $matches[] = $range['owner'];",
+      "note": "Test whether the key is inside this half-open range; if it is, append the owner."
+    },
+    {
+      "line": 7,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 8,
+      "source": "    return count($matches) === 1 ? $matches[0] : null;",
+      "note": "Return the owner only if exactly one range matches. Zero matches indicate a gap; multiple matches indicate overlap. Both return null."
+    },
+    {
+      "line": 9,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "110": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    foreach ($data['runs'] as $run) {",
+      "note": "Loop through runs in the supplied newest-to-oldest order; newer entries override older ones."
+    },
+    {
+      "line": 5,
+      "source": "        foreach ($run as $record) {",
+      "note": "Inspect the records in the current run."
+    },
+    {
+      "line": 6,
+      "source": "            if ($record['key'] === $data['key']) return $record['value'];",
+      "note": "Search the records in this run and immediately return the matching value. Returning null here is important because it is a deletion marker, not permission to read older data."
+    },
+    {
+      "line": 7,
+      "source": "        }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 8,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 9,
+      "source": "    return null;",
+      "note": "Return null only after all runs lack the key."
+    },
+    {
+      "line": 10,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "111": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $clock = $data['start'];",
+      "note": "Start the logical clock at the requested initial value."
+    },
+    {
+      "line": 5,
+      "source": "    $result = [];",
+      "note": "Start a list for computed logical times."
+    },
+    {
+      "line": 6,
+      "source": "    foreach ($data['events'] as $event) {",
+      "note": "Loop through events in order."
+    },
+    {
+      "line": 7,
+      "source": "        if ($event['type'] === 'receive') $clock = max($clock, $event['time']);",
+      "note": "On receive, use the larger of the local and received clock values; the next increment will put the event after both."
+    },
+    {
+      "line": 8,
+      "source": "        $result[] = ++$clock;",
+      "note": "Increment and append the clock in one step; the prefix increment returns the new value."
+    },
+    {
+      "line": 9,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 10,
+      "source": "    return $result;",
+      "note": "Return the complete history of event times."
+    },
+    {
+      "line": 11,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "112": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $remaining = array_fill_keys($data['onCall'], true);",
+      "note": "Make an ordered membership set from doctors currently on call."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['leaves'] as $id) {",
+      "note": "Process requested doctor leaves in order."
+    },
+    {
+      "line": 6,
+      "source": "        if (count($remaining) > 1) unset($remaining[$id]);",
+      "note": "Process each leave request. Remove its ID only when more than one doctor remains; deleting an absent ID has no effect."
+    },
+    {
+      "line": 7,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 8,
+      "source": "    return array_values(array_map('strval', array_keys($remaining)));",
+      "note": "Return remaining IDs in original order, preserving the at-least-one-doctor invariant."
+    },
+    {
+      "line": 9,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "113": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $seen = $totals = [];",
+      "note": "Initialize the seen-ID set and regional totals map together."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['events'] as $event) {",
+      "note": "Process events in input order."
+    },
+    {
+      "line": 6,
+      "source": "        if (isset($seen[$event['id']])) continue;",
+      "note": "Skip an event whose ID was already seen, even if its replay has a different payload."
+    },
+    {
+      "line": 7,
+      "source": "        $seen[$event['id']] = true;",
+      "note": "Mark the first event with this ID as seen before adding its value."
+    },
+    {
+      "line": 8,
+      "source": "        $region = $event['region'];",
+      "note": "Read the region name to use as the aggregation key."
+    },
+    {
+      "line": 9,
+      "source": "        $totals[$region] = ($totals[$region] ?? 0) + $event['amount'];",
+      "note": "Add the amount to the region's running total, defaulting to zero for its first event."
+    },
+    {
+      "line": 10,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 11,
+      "source": "    return (object)$totals;",
+      "note": "Return a mapping from region name to total, including an empty object for no events."
+    },
+    {
+      "line": 12,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "114": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    $seen = $totals = [];",
+      "note": "Initialize the deduplication set and window totals together."
+    },
+    {
+      "line": 5,
+      "source": "    foreach ($data['events'] as $event) {",
+      "note": "Process events in arrival order; the window is computed from event time, not arrival position."
+    },
+    {
+      "line": 6,
+      "source": "        if (isset($seen[$event['id']])) continue;",
+      "note": "Skip already-seen IDs before aggregation."
+    },
+    {
+      "line": 7,
+      "source": "        $seen[$event['id']] = true;",
+      "note": "Mark this first event as seen."
+    },
+    {
+      "line": 8,
+      "source": "        $window = intdiv($event['time'], $data['width']) * $data['width'];",
+      "note": "Calculate the window start by flooring time divided by width and multiplying by width. For example, time 13 with width 10 belongs to the window starting at 10."
+    },
+    {
+      "line": 9,
+      "source": "        $totals[$window] = ($totals[$window] ?? 0) + $event['amount'];",
+      "note": "Add the amount to that window's total using the window start as a string key, starting from zero for new windows."
+    },
+    {
+      "line": 10,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 11,
+      "source": "    return (object)$totals;",
+      "note": "Return the window totals as an object, including an empty object for zero events."
+    },
+    {
+      "line": 12,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ],
+  "115": [
+    {
+      "line": 1,
+      "source": "<?php",
+      "note": "Starts PHP code so the PHP runtime can load this file."
+    },
+    {
+      "line": 3,
+      "source": "function solve($data) {",
+      "note": "Defines solve, the function Faultline calls with the exercise input. The parameter contains the input fields."
+    },
+    {
+      "line": 4,
+      "source": "    ['source' => $source, 'view' => $view] = $data;",
+      "note": "Load the source and derived view maps."
+    },
+    {
+      "line": 5,
+      "source": "    $missing = $extra = $changed = [];",
+      "note": "Initialize all three discrepancy lists together."
+    },
+    {
+      "line": 6,
+      "source": "    foreach ($source as $id => $price) {",
+      "note": "Loop through source entries with their IDs and prices."
+    },
+    {
+      "line": 7,
+      "source": "        if (!array_key_exists($id, $view)) $missing[] = (string)$id;",
+      "note": "If the view lacks this source ID, append it to missing."
+    },
+    {
+      "line": 8,
+      "source": "        elseif ($price !== $view[$id]) $changed[] = (string)$id;",
+      "note": "Otherwise detect a different price and append the ID to changed."
+    },
+    {
+      "line": 9,
+      "source": "    }",
+      "note": "Ends this loop body. The next item is processed, or execution proceeds below the loop when there are no more items."
+    },
+    {
+      "line": 10,
+      "source": "    foreach ($view as $id => $price) if (!array_key_exists($id, $source)) $extra[] = (string)$id;",
+      "note": "Loop through view entries and collect IDs missing from source."
+    },
+    {
+      "line": 11,
+      "source": "    sort($missing, SORT_STRING);",
+      "note": "Sort missing IDs for predictable output."
+    },
+    {
+      "line": 12,
+      "source": "    sort($extra, SORT_STRING);",
+      "note": "Sort extra IDs for predictable output."
+    },
+    {
+      "line": 13,
+      "source": "    sort($changed, SORT_STRING);",
+      "note": "Sort changed IDs for predictable output."
+    },
+    {
+      "line": 14,
+      "source": "    return compact('missing', 'extra', 'changed');",
+      "note": "Return the three lists as the reconciliation report."
+    },
+    {
+      "line": 15,
+      "source": "}",
+      "note": "Ends solve, the entry point for this exercise. The runner receives the value returned above."
+    }
+  ]
+}

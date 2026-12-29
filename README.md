@@ -38,7 +38,7 @@ The 40 code missions include 160 test cases. The other 75 design labs contain 30
 
 ## Practise in your language
 
-For JavaScript use the in-browser editor. In the Build or Break step, select **View sample answer** for an optional, explained solution in your current language. Copy or download the sample without changing your draft. Try the exercise first, then compare approaches. For PHP, Python or Go choose your language, download the draft into this repository, and run the command shown in the lesson. For example:
+For JavaScript use the in-browser editor. In the Build or Break step, select **View sample answer** for an optional solution in your current language. Read the numbered line-by-line explanation to learn what each part does and why it is needed, or switch to Code only. Copy or download the sample without changing your draft. Try the exercise first, then compare approaches. For PHP, Python or Go choose your language, download the draft into this repository, and run the command shown in the lesson. For example:
 
 ```sh
 node scripts/check.mjs 01 php mission-01.php --phase normal --output report.json
