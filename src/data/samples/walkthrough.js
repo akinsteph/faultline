@@ -1,11 +1,10 @@
 // Load only the selected language's walkthroughs when a learner requests them.
+// Static JSON imports in the language modules work in Node and Vite's dev server.
 const loaders = {
-  javascript: () =>
-    import("./javascript-walkthroughs.json", { with: { type: "json" } }),
-  php: () => import("./php-walkthroughs.json", { with: { type: "json" } }),
-  python: () =>
-    import("./python-walkthroughs.json", { with: { type: "json" } }),
-  go: () => import("./go-walkthroughs.json", { with: { type: "json" } }),
+  javascript: () => import("./javascript-walkthrough.js"),
+  php: () => import("./php-walkthrough.js"),
+  python: () => import("./python-walkthrough.js"),
+  go: () => import("./go-walkthrough.js"),
 };
 
 export async function walkthroughFor(missionId, language) {
