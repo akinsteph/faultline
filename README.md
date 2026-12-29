@@ -38,13 +38,13 @@ The 40 code missions include 160 test cases. The other 75 design labs contain 30
 
 ## Practise in your language
 
-For JavaScript use the in-browser editor. For PHP, Python or Go choose your language, download the draft into this repository, and run the command shown in the lesson. For example:
+For JavaScript use the in-browser editor. In the Build or Break step, select **View sample answer** for an optional, explained solution in your current language. Copy or download the sample without changing your draft. Try the exercise first, then compare approaches. For PHP, Python or Go choose your language, download the draft into this repository, and run the command shown in the lesson. For example:
 
 ```sh
 node scripts/check.mjs 01 php mission-01.php --phase normal --output report.json
 ```
 
-Install the selected runtime (PHP, Python 3 or Go). Each solution exposes the documented solve function. Import the generated report in the app. Run the separate incident phase when prompted. The runner executes local code with a time limit; do not use it to execute code from strangers.
+Install the selected runtime (PHP, Python 3 or Go 1.21+). Each solution exposes the documented solve function. Import the generated report in the app. Run the separate incident phase when prompted. The runner executes local code with a time limit; do not use it to execute code from strangers.
 
 Progress and drafts are stored in your browser, not on a server. Export JSON in Progress before changing browsers, origins or migrating from Faultline 3.0. Import that backup in the new app.
 

@@ -14,7 +14,7 @@ import {
   command,
   fileName,
 } from "../lib/state.js";
-import { $, esc, J, notify } from "../lib/dom.js";
+import { $, esc, J, notify, download } from "../lib/dom.js";
 import {
   openPreview,
   canStage,
@@ -24,6 +24,7 @@ import {
   defend,
   testMarkup,
   bindCore,
+  copy,
 } from "../app.js";
 import {
   showBookMap,
@@ -34,6 +35,7 @@ import {
 } from "./book.js";
 import { systemLab, mountSimulation, disposeSimulation } from "./simulation.js";
 import { bench, benchOutput, experiments, benchValues } from "./experiments.js";
+import { sampleFor } from "../data/samples/index.js";
 export const openedChapters = new Set([missions[state.current].act]);
 let filter = "",
   modalReturn = null;
@@ -298,6 +300,48 @@ function predict(m, r) {
     "</button></section>"
   );
 }
+function sampleButton(m) {
+  if (m.mode === "design" || !sampleFor(m.id, state.language)) return "";
+  return (
+    '<button class="small quiet" id="showSample" ' +
+    (running ? "disabled" : "") +
+    ">View sample answer</button>"
+  );
+}
+
+function openSample(m) {
+  if (running) return notify("Wait for the test run.");
+  const sample = sampleFor(m.id, state.language);
+  if (!sample) return;
+  const language = langNames[state.language];
+  const filename = "sample-" + fileName(m);
+  showModal(
+    "<h2>Sample answer · " +
+      esc(language) +
+      "</h2>" +
+      '<p class="muted">One way to solve Mission ' +
+      esc(m.id) +
+      ": " +
+      esc(m.title) +
+      ". Your draft stays unchanged.</p>" +
+      '<div class="rule"><h3>Why this works</h3><p>' +
+      esc(sample.explanation) +
+      "</p></div>" +
+      '<pre class="sample-code" tabindex="0" aria-label="' +
+      esc(language) +
+      ' sample code">' +
+      esc(sample.code) +
+      "</pre>" +
+      '<p class="muted">This solves the exercise model, not a production system. Copy it into your editor to test or compare it with your approach. You still need to explain your design.</p>' +
+      '<div class="actionrow"><button id="copySample" class="primary">Copy sample code</button>' +
+      '<button id="downloadSample">Download sample</button>' +
+      '<button id="closeModal" class="quiet push">Close</button></div>',
+  );
+  $("modal").querySelector(".modal").classList.add("sample-modal");
+  $("copySample").onclick = () => copy(sample.code);
+  $("downloadSample").onclick = () => download(filename, sample.code);
+}
+
 function editor(m, r, phase) {
   if (m.mode === "design") return designEditor(m, r, phase);
   let normal = phase === "normal",
@@ -363,6 +407,7 @@ function editor(m, r, phase) {
     '</select></div><textarea id="code" class="editor" aria-label="Code editor" spellcheck="false" autocapitalize="off" autocomplete="off">' +
     esc(codeOf(r)) +
     '</textarea></div><div class="editor-actions"><button class="small quiet" id="resetCode">Reset draft</button><button class="small quiet" id="downloadCode">Download code</button>' +
+    sampleButton(m) +
     (state.language === "javascript"
       ? '<button class="primary push" id="runTests" ' +
         (running ? "disabled" : "") +
@@ -467,6 +512,7 @@ function bind(m, r, stage) {
     bindDesign(m, r, stage);
   else bindCore(m, r, stage);
   if ($("bookMapInline")) $("bookMapInline").onclick = showBookMap;
+  if ($("showSample")) $("showSample").onclick = () => openSample(m);
   if (stage === 1) {
     const move = (i) => {
       if (r.prediction !== m.quiz.answer || i < 0 || i >= m.trace.length)

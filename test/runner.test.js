@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { run } from "../scripts/check.mjs";
 import { checksum } from "../src/lib/state.js";
-// Synthetic test fixture. No learner mission solution is distributed.
+// Synthetic test fixture for the CLI runner.
 const fixture = {
   id: "fixture",
   tests: [

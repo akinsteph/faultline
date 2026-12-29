@@ -2211,3 +2211,19 @@ button.small {
     display: none;
   }
 }
+
+/* Sample answers stay readable without exposing code in the workspace. */
+.sample-modal {
+  max-width: 760px;
+}
+.sample-modal .sample-code {
+  white-space: pre;
+  overflow: auto;
+  max-height: 45dvh;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 16px 0;
+}
+.sample-modal .actionrow {
+  flex-wrap: wrap;
+}
