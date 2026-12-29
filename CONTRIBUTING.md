@@ -17,7 +17,7 @@ The source of truth is src/data/missions.json, src/data/scenes.json, src/data/ch
 - Append an ID without changing old IDs, so learners keep progress.
 - Select a course section (act) and meaningful title.
 - Start with a fictional business problem. Write clear learning points, a concrete invariant, a prediction with one correct answer, and event frames with explicit state values.
-- For a coding mission, define a precise input/output contract and at least two normal and two incident tests. Do not publish a complete reference solution in the UI.
+- For a coding mission, define a precise input/output contract and at least two normal and two incident tests. Provide optional sample answers in all four supported languages in `src/data/samples/`, with a plain-language explanation and a production limitation. Keep answers hidden by default. Each answer must pass normal and incident tests.
 - For a design mission, describe alternatives and explain their model assumptions. Keep any answer choices hidden until learners have proposed their own design.
 - Add a trade-off question and a real-system extension.
 - If the mission relates to a book, add the chapter reference and reciprocal mission mapping. Write original explanations; no scans, lengthy quotations, copied diagrams or copyrighted example code.

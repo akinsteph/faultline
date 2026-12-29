@@ -450,6 +450,7 @@ export async function runTests(m, r, phase) {
   }
   $("code").readOnly = true;
   $("language").disabled = true;
+  if ($("showSample")) $("showSample").disabled = true;
   const results = [];
   try {
     for (const t of phase === "normal" ? m.tests : m.incidents) {

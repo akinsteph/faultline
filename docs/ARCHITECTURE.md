@@ -19,4 +19,4 @@ Animation stops at rest. The scene reuses one renderer, disconnects resize obser
 
 Records preserve v3 progress IDs and the existing storage schema. They are local to the browser origin; JSON backups are portable.
 
-Constraints: browser test results are instructional, not anti-cheat attestations. Scenario candidates evaluate explicit model assumptions; they do not judge free-text designs. No live AI mentor is built in. Tests and fixture answers are client data.
+Constraints: browser test results are instructional, not anti-cheat attestations. Scenario candidates evaluate explicit model assumptions; they do not judge free-text designs. No live AI mentor is built in. Tests, fixture answers and opt-in sample solutions are client data. The sample viewer does not change learner drafts, test results or progress.
