@@ -1,5 +1,7 @@
 # Faultline
 
+[Play Faultline online](https://faultline-6xe.pages.dev/)
+
 An open-source engineering learning game. Learn why systems fail, then design, write, test and defend your own solutions.
 
 115 missions map 87 chapters in five book editions. The course starts with simple rules about state and concurrency, then progresses through databases, caches, messaging, payments, architecture, data systems and production failures.
